@@ -6,7 +6,7 @@ export default function StatCard({ icon: Icon, value, label, hint }) {
     <Card>
       <CardContent className="flex items-start gap-4">
         {Icon && (
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
             <Icon className="size-5" aria-hidden="true" />
           </div>
         )}

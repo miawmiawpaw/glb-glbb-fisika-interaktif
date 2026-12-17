@@ -1,61 +1,72 @@
 /* Catatan Lab — satu-satunya sumber variabel tema (shadcn + Tailwind v4). Tema terang saja. */
-@import "@fontsource/plus-jakarta-sans/400.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/plus-jakarta-sans/700.css";
-@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/figtree/index.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
 @import "@fontsource/jetbrains-mono/700.css";
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.875rem;             /* lg 14px (input), xl ~20px (kartu), 2xl ~25px */
 
   --background: #ffffff;
-  --foreground: #0f172a;          /* slate-900 */
+  --foreground: #333333;          /* 12,6:1 di putih, 11:1 di accent */
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #333333;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #333333;
 
-  --primary: #1e3a5f;             /* biru tua */
+  --primary: #1d4ed8;             /* 6,7:1 di putih, 5,8:1 di accent; putih di atasnya 6,7:1 */
   --primary-foreground: #ffffff;
-  --secondary: #eef3f9;           /* biru tua 6% */
-  --secondary-foreground: #1e3a5f;
-  --muted: #f1f5f9;               /* slate-100 */
-  --muted-foreground: #475569;    /* slate-600, 7,6:1 di putih */
-  --accent: #eef3f9;
-  --accent-foreground: #1e3a5f;
-  --destructive: #b91c1c;
-  --success: #15803d;
+  --primary-deep: #1e3a8a;        /* blok warna besar; putih di atasnya 10,4:1 */
+  --brand: #3b82f6;               /* dekoratif saja (bentuk, gradasi): 3,7:1, bukan teks/tombol */
+  --secondary: #f3f4f6;
+  --secondary-foreground: #1d4ed8;
+  --muted: #f3f4f6;
+  --muted-foreground: #5b6270;    /* 6,1:1 di putih, 5,3:1 di accent */
+  --accent: #e0f2fe;
+  --accent-foreground: #1e40af;   /* 7,6:1 di accent */
+  --destructive: #c81e1e;
+  --success: #137a39;
   --warning-bg: #fff1f2;
   --warning-foreground: #9f1239;
 
-  /* Oranye hanya untuk benda bergerak/grafik; teks oranye pakai --orange-ink (5,2:1). */
-  --orange: #f97316;
+  /* Tint lembut untuk blok/kartu; foreground, primary, muted-foreground tetap AA di atasnya. */
+  --tint-blue: #edf6fe;
+  --tint-violet: #ede9fe;
+  --tint-amber: #fef3c7;
+  --tint-mint: #dcfce7;
+
+  /* Oranye hanya untuk benda bergerak/grafik (3,6:1 di putih); teks oranye pakai --orange-ink (5,2:1). */
+  --orange: #ea580c;
   --orange-soft: #fff7ed;
   --orange-ink: #c2410c;
 
-  --border: #e2e8f0;              /* slate-200 */
-  --input: #7c8ba1;               /* batas kontrol form, 3,4:1 di putih (WCAG 1.4.11) */
-  --ring: #2f5d93;
+  --border: #e5e7eb;
+  --input: #7b8494;               /* batas kontrol form, 3,8:1 di putih, 3,4:1 di secondary */
+  --ring: #2563eb;                /* ring/80: 3,6:1 di putih, 3,3:1 di accent */
 
-  --grid-minor: rgb(100 116 139 / 0.08);
-  --grid-major: rgb(100 116 139 / 0.16);
+  --grid-minor: rgb(59 130 246 / 0.07);
+  --grid-major: rgb(59 130 246 / 0.14);
 
-  --chart-1: #1e3a5f;
-  --chart-2: #f97316;
-  --chart-3: #64748b;
-  --chart-4: #2f5d93;
+  --chart-1: #1d4ed8;
+  --chart-2: #ea580c;
+  --chart-3: #6b7280;
+  --chart-4: #3b82f6;
   --chart-5: #dc2626;
 }
 
 @theme inline {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --color-background: var(--background);
+  --color-primary-deep: var(--primary-deep);
+  --color-brand: var(--brand);
+  --color-tint-blue: var(--tint-blue);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-mint: var(--tint-mint);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);

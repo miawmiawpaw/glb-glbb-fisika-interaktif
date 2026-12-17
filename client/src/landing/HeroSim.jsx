@@ -90,7 +90,7 @@ export default function HeroSim({ scrollT = null, fill = false, hint }) {
     <section aria-label="Coba simulasi gerak lurus" className={`bg-grid-mm flex min-w-0 flex-col gap-2 rounded-2xl border p-4 shadow-xl shadow-primary/5 sm:p-5 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4 ${fill ? 'h-full max-h-[36rem] min-h-0 w-full lg:max-h-[34rem]' : ''}`}>
       <div className="flex items-center justify-between gap-3 lg:col-start-2">
         <p aria-live="polite" className="text-primary">
-          <strong className="text-xl font-extrabold">{glb ? 'GLB' : 'GLBB'}</strong>{' '}
+          <strong className="font-heading text-xl font-bold">{glb ? 'GLB' : 'GLBB'}</strong>{' '}
           <span className="text-muted-foreground">{glb ? 'kecepatan tetap' : a > 0 ? 'makin cepat' : 'makin lambat'}</span>
         </p>
         <Button onClick={toggle} size="icon" inert={scrolled} className={`rounded-full transition-opacity ${scrolled ? 'opacity-0' : ''}`} aria-label={playing ? 'Jeda' : 'Jalankan'}>

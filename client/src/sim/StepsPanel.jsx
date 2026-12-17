@@ -13,7 +13,7 @@ export default function StepsPanel({ steps, description }) {
           {steps.map((s, i) => {
             const result = s.title === 'Hasil'
             return (
-              <li key={s.title} className={result ? 'rounded-lg border-2 border-primary bg-secondary p-3' : 'rounded-lg border bg-background p-3'}>
+              <li key={s.title} className={result ? 'rounded-lg border-2 border-primary bg-accent p-3' : 'rounded-lg border bg-background p-3'}>
                 <h3 className="mb-1.5 flex items-center gap-2 font-sans text-base font-semibold text-muted-foreground">
                   <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">{i + 1}</span>
                   {s.title}

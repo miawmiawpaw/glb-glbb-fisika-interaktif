@@ -21,15 +21,15 @@ import TopicCard from '@/components/TopicCard'
 import { palette } from '@/sim/palette'
 
 const colors = [
-  ['primary', '#1E3A5F', 'Primer, judul, garis grafik', '11,5:1'],
-  ['foreground', '#0F172A', 'Teks utama', '17,9:1'],
-  ['muted-foreground', '#475569', 'Teks sekunder', '7,6:1'],
-  ['orange', '#F97316', 'Benda bergerak & grafik (bukan teks)', '2,8:1'],
+  ['primary', '#1D4ED8', 'Primer, judul, garis grafik', '6,7:1'],
+  ['foreground', '#333333', 'Teks utama', '12,6:1'],
+  ['muted-foreground', '#5B6270', 'Teks sekunder', '6,1:1'],
+  ['orange', '#EA580C', 'Benda bergerak & grafik (bukan teks)', '3,6:1'],
   ['orange-ink', '#C2410C', 'Teks oranye', '5,2:1'],
-  ['destructive', '#B91C1C', 'Error', '6,5:1'],
-  ['success', '#15803D', 'Berhasil', '5,0:1'],
-  ['secondary', '#EEF3F9', 'Latar sorotan', '—'],
-  ['border', '#E2E8F0', 'Garis batas', '—'],
+  ['destructive', '#C81E1E', 'Error', '5,7:1'],
+  ['success', '#137A39', 'Berhasil', '5,5:1'],
+  ['secondary', '#F3F4F6', 'Latar sorotan', '—'],
+  ['border', '#E5E7EB', 'Garis batas', '—'],
 ]
 
 function Section({ title, children }) {
@@ -49,7 +49,7 @@ export default function DesignPreview() {
       <header className="space-y-3">
         <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Sistem desain</p>
         <h1 className="text-3xl font-extrabold tracking-tight text-primary">Catatan Lab</h1>
-        <p className="max-w-2xl text-muted-foreground">Latar putih, grid milimeter di area grafik, biru tua sebagai warna utama, oranye hanya untuk benda bergerak. Plus Jakarta Sans untuk teks, JetBrains Mono untuk angka dan rumus.</p>
+        <p className="max-w-2xl text-muted-foreground">Latar putih, grid milimeter di area grafik, biru sebagai warna utama, oranye hanya untuk benda bergerak. Bricolage Grotesque untuk judul, Figtree untuk teks, JetBrains Mono untuk angka dan rumus.</p>
         <nav aria-label="Mockup" className="flex flex-wrap gap-2 pt-2">
           <Button asChild variant="outline"><Link to="/_design/beranda">Mockup Beranda</Link></Button>
           <Button asChild variant="outline"><Link to="/_design/simulasi">Mockup Simulasi</Link></Button>
@@ -78,7 +78,7 @@ export default function DesignPreview() {
           <div className="space-y-2"><svg width="100%" height="40" aria-hidden="true"><line x1="0" x2="200" y1="20" y2="20" stroke={palette.glb.color} strokeWidth="3" strokeDasharray={palette.glb.dash.join(' ')} /></svg><p className="text-sm font-semibold">glb — putus-putus</p><p className="font-mono text-xs">{palette.glb.color} · [{palette.glb.dash.join(', ')}]</p></div>
           <div className="space-y-2"><svg width="100%" height="40" aria-hidden="true"><line x1="0" x2="200" y1="20" y2="20" stroke={palette.glbb.color} strokeWidth="3" /></svg><p className="text-sm font-semibold">glbb — penuh</p><p className="font-mono text-xs">{palette.glbb.color}</p></div>
           <div className="space-y-2"><svg width="100" height="40" aria-hidden="true"><circle cx="12" cy="24" r="6" fill="#fff" stroke={palette.stop.color} strokeWidth="2.5" /><text x="24" y="18" fill={palette.stop.color} fontSize="13" fontWeight="700" fontFamily="JetBrains Mono">{palette.stop.label}</text></svg><p className="text-sm font-semibold">stop + label</p><p className="font-mono text-xs">{palette.stop.color}</p></div>
-          <div className="space-y-2"><span className="block h-10 rounded-md border" style={{ background: palette.grid }} /><p className="text-sm font-semibold">grid (slate 8%)</p><p className="font-mono text-xs">{palette.grid}</p></div>
+          <div className="space-y-2"><span className="block h-10 rounded-md border" style={{ background: palette.grid }} /><p className="text-sm font-semibold">grid (biru 8%)</p><p className="font-mono text-xs">{palette.grid}</p></div>
         </div>
       </Section>
 

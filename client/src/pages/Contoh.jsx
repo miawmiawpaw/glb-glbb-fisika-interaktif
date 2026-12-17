@@ -30,7 +30,7 @@ function Example({ ex }) {
           <p className="mt-1.5 max-w-xl leading-relaxed">{ex.question}</p>
         </div>
         {ex.simplification && (
-          <aside className="flex max-w-xl gap-3 rounded-xl border bg-secondary p-4">
+          <aside className="flex max-w-xl gap-3 rounded-xl border bg-accent p-4">
             <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <div>
               <h3 className="text-primary">Penyederhanaan</h3>

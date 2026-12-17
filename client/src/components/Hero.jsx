@@ -7,7 +7,7 @@ export default function Hero({ title, lede, primary, secondary, note, media }) {
   return (
     <section className="grid items-center gap-10 py-6 md:grid-cols-[1.05fr_1fr] md:py-12 lg:gap-16">
       <div className="max-w-xl">
-        <h1 className="text-4xl leading-[1.08] font-extrabold tracking-tight text-balance text-primary sm:text-5xl lg:text-[3.5rem]">
+        <h1 className="text-4xl leading-[1.08] font-heading font-bold tracking-tight text-balance text-primary sm:text-5xl lg:text-[3.5rem]">
           {title}
         </h1>
         {lede && <p className="mt-5 text-lg leading-relaxed text-pretty text-muted-foreground">{lede}</p>}

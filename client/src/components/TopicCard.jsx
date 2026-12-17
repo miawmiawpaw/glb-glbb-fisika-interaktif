@@ -16,7 +16,7 @@ export default function TopicCard({ code, title, description, formula, visual, p
       </CardHeader>
       <CardContent className="mt-4 flex-1 space-y-4 pb-5">
         {formula && (
-          <div className="space-y-1 rounded-lg bg-secondary px-3 py-2.5 font-mono text-sm text-primary tabular-nums">
+          <div className="space-y-1 rounded-lg bg-accent px-3 py-2.5 font-mono text-sm text-primary tabular-nums">
             {[].concat(formula).map((f) => <p key={f}>{f}</p>)}
           </div>
         )}

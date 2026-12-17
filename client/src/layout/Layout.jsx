@@ -9,8 +9,8 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const materi = [['/materi/glb', 'GLB'], ['/materi/glbb', 'GLBB'], ['/materi/parabola', 'Parabola']]
 
 const linkClass = (isActive) =>
-  `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium lg:px-2 xl:px-3 lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
-    isActive ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+  `flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-medium lg:px-2 xl:px-3 lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
+    isActive ? 'bg-accent text-primary font-semibold' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
   }`
 const item = ({ isActive }) => linkClass(isActive)
 
@@ -53,7 +53,7 @@ function MateriMenu({ onNavigate }) {
       <ul
         id="menu-materi"
         hidden={!open}
-        className="mt-1 space-y-1 pl-3 lg:absolute lg:top-full lg:left-0 lg:z-50 lg:min-w-44 lg:rounded-xl lg:border lg:bg-popover lg:p-1.5 lg:shadow-lg"
+        className="mt-1 space-y-1 pl-3 lg:absolute lg:top-full lg:left-0 lg:z-50 lg:min-w-44 lg:rounded-3xl lg:border lg:bg-popover lg:p-1.5 lg:shadow-lg"
       >
         {materi.map(([to, label]) => (
           <li key={to}>
@@ -130,7 +130,7 @@ export default function Layout() {
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
           <Link to="/" onClick={close} className={`flex min-h-11 items-center gap-2.5 rounded-lg pr-1 ${focus}`}>
             <LogoMark />
-            <span className="text-lg font-extrabold tracking-tight text-primary">Lab Gerak</span>
+            <span className="font-heading text-xl font-bold tracking-tight text-primary">Lab Gerak</span>
           </Link>
           <Button
             ref={toggleRef}
@@ -183,7 +183,7 @@ export default function Layout() {
       <main ref={mainRef} id="konten" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none lg:py-8">
         <Outlet />
       </main>
-      <footer className="border-t bg-muted/40">
+      <footer className="border-t bg-tint-blue">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground">
           <p className="flex items-center gap-2">
             <LogoMark className="size-5" />

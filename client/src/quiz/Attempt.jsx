@@ -23,7 +23,7 @@ function McOptions({ q, i, value, onChange, disabled }) {
           <label
             key={o.id}
             htmlFor={id}
-            className={cn(!disabled && 'hover-lift', "group flex min-h-11 cursor-pointer items-center gap-4 rounded-xl border-2 border-border bg-background px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-secondary/50 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/80")}
+            className={cn(!disabled && 'hover-lift', "group flex min-h-11 cursor-pointer items-center gap-4 rounded-xl border-2 border-border bg-background px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-accent/50 has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/80")}
           >
             <input id={id} type="radio" name={`soal-${i}`} value={o.id} disabled={disabled} checked={value === String(o.id)} onChange={() => onChange(String(o.id))} className="peer sr-only" />
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-input font-mono text-sm font-bold text-muted-foreground peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground">

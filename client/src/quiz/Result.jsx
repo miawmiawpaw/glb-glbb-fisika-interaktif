@@ -70,7 +70,7 @@ export default function Result({ data, unsent = {} }) {
                   <dt className="text-sm text-muted-foreground">Jawabanmu</dt>
                   <dd className="mt-1 font-medium break-words">{show(r, r.answer)}</dd>
                 </div>
-                <div className="min-w-0 rounded-lg border bg-secondary p-3">
+                <div className="min-w-0 rounded-lg border bg-accent p-3">
                   <dt className="text-sm text-muted-foreground">Jawaban benar</dt>
                   <dd className="mt-1 font-medium break-words">{show(r, r.correctAnswer)}</dd>
                 </div>

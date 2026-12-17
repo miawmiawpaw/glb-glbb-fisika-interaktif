@@ -86,7 +86,7 @@ export default function Materi() {
           {list.length > 1 && (
             <nav aria-label="Daftar materi" className="space-y-2">
               {list.map((m) => (
-                <Link key={m.id} to={`?m=${m.id}`} aria-current={m.id === id ? 'page' : undefined} className="hover-lift flex min-h-11 items-center rounded-lg border px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/80 aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-primary">
+                <Link key={m.id} to={`?m=${m.id}`} aria-current={m.id === id ? 'page' : undefined} className="hover-lift flex min-h-11 items-center rounded-lg border px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/80 aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-primary">
                   {m.title}
                 </Link>
               ))}
@@ -98,7 +98,7 @@ export default function Materi() {
               <ol className="space-y-1.5">
                 {sections.map((s, n) => (
                   <li key={n}>
-                    <button type="button" onClick={() => go(n)} aria-current={n === i ? 'step' : undefined} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/80 aria-[current=step]:bg-secondary aria-[current=step]:font-semibold aria-[current=step]:text-primary">
+                    <button type="button" onClick={() => go(n)} aria-current={n === i ? 'step' : undefined} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/80 aria-[current=step]:bg-accent aria-[current=step]:font-semibold aria-[current=step]:text-primary">
                       <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-input bg-background font-mono text-sm tabular-nums">{n + 1}</span>
                       {s.heading}
                     </button>

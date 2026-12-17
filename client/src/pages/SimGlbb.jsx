@@ -136,7 +136,7 @@ export default function SimGlbb() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" onClick={dropPreset}><ArrowDown data-icon="inline-start" /> Jatuh bebas</Button>
-                    <Toggle variant="outline" pressed={brake} onPressedChange={(on) => { setBrake(on); if (run) compute(text, on) }} className="border-input aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-primary">
+                    <Toggle variant="outline" pressed={brake} onPressedChange={(on) => { setBrake(on); if (run) compute(text, on) }} className="border-input aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-primary">
                       <OctagonMinus aria-hidden="true" /> Mode pengereman{brake ? ': aktif' : ''}
                     </Toggle>
                   </div>
@@ -171,7 +171,7 @@ export default function SimGlbb() {
             <>
               <Track t={Math.min(tSim, run.t)} tEnd={run.t} x={x} v={v} speedup={speedup} range={run.range} marker={view.marker} ghost={view.ghost} />
               {run.tStop !== null && (
-                <p className="rounded-lg border bg-secondary px-3 py-2 text-sm">
+                <p className="rounded-lg border bg-accent px-3 py-2 text-sm">
                   <span className="font-semibold text-primary">{`${run.brake ? 'Berhenti' : 'Berhenti sesaat'} t = ${fixed(run.tStop)} s, x = ${fixed(run.xStop)} m`}</span>
                   {' '}(penanda v = 0 di animasi dan grafik). {run.brake ? 'Setelah itu benda tetap diam.' : 'Setelah itu benda berbalik arah.'}
                 </p>
