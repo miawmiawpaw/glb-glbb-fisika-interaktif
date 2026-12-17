@@ -70,7 +70,7 @@ StepperTrigger.displayName = "StepperTrigger"
 const StepperIndicator = React.forwardRef(({ asChild = false, className, children, ...props }, ref) => {
   const { state, step, isLoading } = useStepItem()
   return (
-    <div ref={ref}
+    <span ref={ref}
       className={cn("relative flex size-7 shrink-0 items-center justify-center rounded-full border border-input bg-background font-mono text-xs font-medium text-muted-foreground tabular-nums data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=completed]:border-primary data-[state=completed]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:text-primary-foreground", className)}
       data-state={state} {...props}>
       {asChild ? children : (
@@ -80,7 +80,7 @@ const StepperIndicator = React.forwardRef(({ asChild = false, className, childre
           {isLoading && (<span className="absolute transition-all"><LoaderCircle className="animate-spin" size={14} strokeWidth={2} aria-hidden="true" /></span>)}
         </>
       )}
-    </div>
+    </span>
   )
 })
 StepperIndicator.displayName = "StepperIndicator"
