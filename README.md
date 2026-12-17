@@ -1,10 +1,38 @@
 # Lab Gerak — Pembelajaran Interaktif Fisika GLB & GLBB
 
+**Fadlan Ahmad Kamil** — NIM 2507431064
+
+Projek ini dibuat berdasarkan SRS dan bertujuan untuk memenuhi absensi yang kurang pada mata kuliah RPLM.
+
 Aplikasi web untuk belajar Gerak Lurus Beraturan, Gerak Lurus Berubah Beraturan, dan gerak parabola: materi, simulasi, contoh soal, kuis, serta dasbor guru dan admin.
 
 - `client/` React 19 + Vite
 - `server/` Express + mysql2 (REST, JWT)
 - `shared/physics/` rumus fisika murni, punya uji unit sendiri
+
+## Screenshot
+
+<table>
+<tr><td><img src="docs/screenshots/01-landing.png" alt="Beranda" width="100%"></td><td><img src="docs/screenshots/02-login.png" alt="Masuk" width="100%"></td><td><img src="docs/screenshots/03-daftar.png" alt="Daftar" width="100%"></td></tr>
+<tr><td><img src="docs/screenshots/04-sim-glb.png" alt="Simulasi GLB" width="100%"></td><td><img src="docs/screenshots/05-sim-glbb.png" alt="Simulasi GLBB" width="100%"></td><td><img src="docs/screenshots/06-sim-parabola.png" alt="Simulasi parabola" width="100%"></td></tr>
+<tr><td><img src="docs/screenshots/07-kuis.png" alt="Kuis" width="100%"></td><td><img src="docs/screenshots/08-hasil-kuis.png" alt="Hasil kuis" width="100%"></td><td><img src="docs/screenshots/09-progres.png" alt="Progres siswa" width="100%"></td></tr>
+<tr><td><img src="docs/screenshots/10-dasbor-guru.png" alt="Dasbor guru" width="100%"></td><td><img src="docs/screenshots/11-dasbor-admin.png" alt="Dasbor admin" width="100%"></td><td></td></tr>
+</table>
+
+## ERD
+
+<img src="docs/diagram/erd.svg" alt="ERD">
+
+## Flowchart
+
+<table>
+<tr><th>Siswa</th><th>Guru</th><th>Admin</th></tr>
+<tr><td align="center"><img src="docs/diagram/flowchart-siswa.svg" alt="Flowchart siswa" width="100%"></td><td align="center"><img src="docs/diagram/flowchart-guru.svg" alt="Flowchart guru" width="100%"></td><td align="center"><img src="docs/diagram/flowchart-admin.svg" alt="Flowchart admin" width="100%"></td></tr>
+</table>
+
+## Sitemap
+
+<img src="docs/diagram/sitemap.svg" alt="Sitemap">
 
 ## Prasyarat
 
