@@ -5,5 +5,5 @@ export const DWELL = 0.6
 
 export function scrollToSim(s, stage, T) {
   const p = Math.min(Math.max((s - stage) / (SCRUB * stage), 0), 1)
-  return { t: p < 1 ? p * T : null, covered: s < stage * 0.95 }
+  return { t: p < 1 ? p * T : null, covered: s < stage }
 }

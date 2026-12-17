@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, ChevronDown, ListChecks, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -57,16 +56,10 @@ function Reveal({ children, instant, className = '', ...props }) {
       if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top < 0)) setSeen(true)
     }, { threshold: 0.15 })
     io.observe(ref.current)
-    // Pengguna keyboard: tampilkan dulu sebelum Tab memindahkan fokus, supaya tidak ada yang terlewat.
-    const onKey = (e) => e.key === 'Tab' && flushSync(() => setSeen(true))
-    document.addEventListener('keydown', onKey, true)
-    return () => {
-      io.disconnect()
-      document.removeEventListener('keydown', onKey, true)
-    }
+    return () => io.disconnect()
   }, [shown])
   return (
-    <section ref={ref} inert={!shown} data-shown={shown} className={`group/reveal ${className}`} {...props}>
+    <section ref={ref} data-shown={shown} className={`group/reveal ${className}`} {...props}>
       {children}
     </section>
   )
