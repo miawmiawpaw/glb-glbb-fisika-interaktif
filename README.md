@@ -1,6 +1,6 @@
-# Lab Gerak — Pembelajaran Interaktif Fisika GLB & GLBB
+# Lab Gerak: Pembelajaran Interaktif Fisika GLB & GLBB
 
-**Fadlan Ahmad Kamil** — NIM 2507431064
+**Fadlan Ahmad Kamil**, NIM 2507431064
 
 Projek ini dibuat berdasarkan SRS dan bertujuan untuk memenuhi absensi yang kurang pada mata kuliah RPLM.
 
@@ -114,33 +114,3 @@ npm run db:restore -- backups/glb-20261217-210000.sql --yes  # menimpa tabel di 
 - Pemulihan **menimpa** isi tabel dengan isi berkas cadangan. Tanpa `--yes` perintah hanya menampilkan database dan berkas tujuan lalu berhenti. Dengan `--yes`, isi database saat ini dicadangkan dulu ke `backups/pre-restore-YYYYMMDD-HHmmss.sql`; bila cadangan itu gagal, pemulihan dibatalkan.
 - Berkas unggahan guru ada di `server/uploads/` dan tidak termasuk dump; salin folder itu terpisah.
 - Folder `backups/` berisi data pribadi siswa dan tidak di-commit ke git. Simpan di tempat aman dan hapus cadangan lama secara berkala.
-
-### Cadangan harian otomatis
-
-Kedua cara di bawah adalah **contoh yang belum diuji**; sesuaikan dan coba dulu di mesinmu.
-
-Windows (Task Scheduler): simpan dua baris ini sebagai `backup-harian.cmd` di folder proyek (`%~dp0` otomatis menjadi folder itu, jadi path tidak perlu ditulis):
-
-```bat
-@cd /d "%~dp0"
-@call npm run db:backup
-```
-
-Klik dua kali berkas itu untuk mencobanya. Kalau berhasil, buka **Task Scheduler > Create Basic Task**, pilih **Daily** pukul 21.00, **Start a program**, lalu **Browse** ke `backup-harian.cmd`.
-
-Linux (`crontab -e`):
-
-```cron
-0 21 * * * cd /path/ke/proyek && npm run db:backup
-```
-
-## Image Docker (opsional)
-
-Tersedia Dockerfile untuk deploy (tanpa docker-compose; basis data disediakan terpisah). Keduanya di-build dari akar repo. Belum diuji di laptop pengembangan karena Docker tidak terpasang.
-
-```sh
-docker build -f server/Dockerfile -t labgerak-server .
-docker build -f client/Dockerfile -t labgerak-client .
-docker run --env-file .env.production -p 3000:3000 -v labgerak-uploads:/app/server/uploads labgerak-server
-docker run -e API_UPSTREAM=http://<alamat-server>:3000 -p 8080:80 labgerak-client
-```
