@@ -26,7 +26,7 @@ export default function NumberField({ name, label, symbol, unit, unitLabel, valu
     <div className="space-y-1.5">
       <Label htmlFor={id} className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold">
         {label} <span className="font-mono font-medium text-primary">({symbol})</span>
-        {unitText && <span className="font-mono text-xs font-normal text-muted-foreground">[{unitText}]</span>}
+        {unitText && <span className="font-mono text-sm font-normal text-muted-foreground">[{unitText}]</span>}
       </Label>
       <div className="flex">
         <div className="relative min-w-0 flex-1">
@@ -47,15 +47,15 @@ export default function NumberField({ name, label, symbol, unit, unitLabel, valu
             className={`font-mono tabular-nums ${typeof unit === 'string' ? 'pr-16' : ''}`}
           />
           {typeof unit === 'string' && (
-            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-center rounded-r-lg border-l bg-muted font-mono text-xs text-muted-foreground">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-center rounded-r-lg border-l bg-muted font-mono text-sm text-muted-foreground">
               {unit}
             </span>
           )}
         </div>
         {typeof unit !== 'string' && unit}
       </div>
-      {hint && <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-xs font-medium text-destructive">{error}</p>}
+      {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
+      {error && <p id={`${id}-error`} className="text-sm font-medium text-destructive">{error}</p>}
     </div>
   )
 }

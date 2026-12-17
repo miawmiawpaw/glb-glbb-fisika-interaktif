@@ -63,7 +63,7 @@ export function Choice({ id, label, value, onChange, options, error, hint }) {
           {options.map(([v, text]) => <SelectItem key={v} value={v}>{text}</SelectItem>)}
         </SelectContent>
       </Select>
-      {hint && !error && <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && !error && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
       <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>
   )
@@ -74,7 +74,7 @@ export function TextArea({ id, label, error, rows = 4, ...props }) {
     <div className="space-y-1.5">
       <Label htmlFor={id} className="font-semibold">{label}</Label>
       <textarea id={id} rows={rows} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
-        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/80 aria-invalid:border-destructive md:text-sm" {...props} />
+        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/80 aria-invalid:border-destructive" {...props} />
       <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>
   )

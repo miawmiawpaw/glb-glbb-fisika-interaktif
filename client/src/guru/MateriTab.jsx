@@ -43,7 +43,7 @@ function Preview({ material, onClose }) {
         </DialogHeader>
         {material.sections.map((s, i) => (
           <section key={i} className="min-w-0 space-y-3 border-t pt-4">
-            <h3 className="text-xl font-bold text-primary">{s.heading}</h3>
+            <h3 className="text-primary">{s.heading}</h3>
             <p className="max-w-xl leading-relaxed whitespace-pre-line">{s.body}</p>
             {s.media.map((m, j) => (
               <figure key={j} className="space-y-2">
@@ -54,7 +54,7 @@ function Preview({ material, onClose }) {
                     {m.captions_url && <track kind="captions" src={m.captions_url} srcLang="id" label="Bahasa Indonesia" default />}
                   </video>
                 )}
-                {m.alt && <figcaption className="text-xs text-muted-foreground">{m.alt}</figcaption>}
+                {m.alt && <figcaption className="text-sm text-muted-foreground">{m.alt}</figcaption>}
               </figure>
             ))}
           </section>
@@ -92,7 +92,7 @@ function Form({ initial, done }) {
   return (
     <form onSubmit={save} data-dirty={dirty || undefined} noValidate className="space-y-6">
       <Button type="button" variant="ghost" onClick={() => (!dirty || leaveOk()) && done()}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
-      <h2 className="text-xl font-bold text-primary">{initial.id ? 'Edit materi' : 'Materi baru'}</h2>
+      <h2 className="text-primary">{initial.id ? 'Edit materi' : 'Materi baru'}</h2>
       {initial.status === 'published' && <p className="text-sm text-muted-foreground">Materi ini sudah terbit: perubahan langsung terlihat oleh siswa setelah disimpan.</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="title" label="Judul" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} error={fields.title} hint="3–160 karakter." />
@@ -108,7 +108,7 @@ function Form({ initial, done }) {
           {s.media.map((m, j) => (
             <div key={m.url} className="space-y-3 rounded-lg bg-muted/40 p-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="min-w-0 text-sm"><span className="font-semibold">{kind[m.type]}</span> <span className="font-mono text-xs break-all text-muted-foreground">{m.url}</span></p>
+                <p className="min-w-0 text-sm"><span className="font-semibold">{kind[m.type]}</span> <span className="font-mono text-sm break-all text-muted-foreground">{m.url}</span></p>
                 <Button type="button" variant="outline" size="icon" aria-label={`Hapus ${kind[m.type].toLowerCase()} ${j + 1} dari bagian ${i + 1}`}
                   onClick={() => patch(s.key, (x) => ({ ...x, media: x.media.filter((y) => y.url !== m.url) }))}><Trash2 /></Button>
               </div>
@@ -123,7 +123,7 @@ function Form({ initial, done }) {
                       if (type !== 'captions') throw new ApiError(400, 'Takarir harus berupa berkas .vtt.')
                       patchMedia(s.key, m.url, { captions_url: url })
                     })} />
-                  {m.captions_url && <span className="font-mono text-xs break-all text-muted-foreground">{m.captions_url}</span>}
+                  {m.captions_url && <span className="font-mono text-sm break-all text-muted-foreground">{m.captions_url}</span>}
                 </div>
               )}
             </div>
@@ -139,7 +139,7 @@ function Form({ initial, done }) {
               <Button type="button" variant="outline" onClick={() => window.confirm(`Hapus bagian ${i + 1} beserta isi dan medianya?`) && setSections(sections.filter((x) => x.key !== s.key))}>Hapus bagian {i + 1}</Button>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">JPG, PNG, MP3, atau MP4. Maksimal 50 MB.</p>
+          <p className="text-sm text-muted-foreground">JPG, PNG, MP3, atau MP4. Maksimal 50 MB.</p>
         </fieldset>
       ))}
       <Button type="button" variant="outline" onClick={() => setSections([...sections, keyed({ heading: '', body: '', media: [] })])}><Plus data-icon="inline-start" /> Tambah bagian</Button>
@@ -174,7 +174,7 @@ export default function MateriTab() {
             <li key={m.id} className={row}>
               <div className="min-w-0 space-y-1">
                 <p className="font-semibold break-words">{m.title}</p>
-                <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Badge variant={published ? 'default' : 'outline'}>{published ? 'Terbit' : 'Draf'}</Badge>
                   {m.topicSlug.toUpperCase()}
                 </p>

@@ -13,7 +13,7 @@ export default function StatCard({ icon: Icon, value, label, hint }) {
         <div className="min-w-0">
           <p className="text-sm font-medium text-muted-foreground">{label}</p>
           <p className="mt-1 font-mono text-3xl font-bold tracking-tight text-primary tabular-nums">{value}</p>
-          {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+          {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
         </div>
       </CardContent>
     </Card>

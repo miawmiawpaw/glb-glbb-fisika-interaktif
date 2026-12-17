@@ -99,7 +99,7 @@ export default function UsersTab() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <form role="search" className="flex min-w-0 gap-2 sm:w-96" onSubmit={(e) => { e.preventDefault(); setQ(input.trim()); reload() }}>
-          <Input type="search" aria-label="Cari nama atau email" placeholder="Cari nama atau email" value={input} onChange={(e) => setInput(e.target.value)} />
+          <Input type="search" aria-label="Cari nama atau email" placeholder="Cari" value={input} onChange={(e) => setInput(e.target.value)} />
           <Button type="submit" variant="outline"><Search data-icon="inline-start" /> Cari</Button>
         </form>
         <Button onClick={() => setCreating(true)}><Plus data-icon="inline-start" /> Buat akun guru</Button>
@@ -123,7 +123,7 @@ export default function UsersTab() {
                 <TableRow key={u.id}>
                   <TableCell>
                     <span className="block font-medium">{u.name}{u.id === me?.id && ' (kamu)'}</span>
-                    <span className="text-xs text-muted-foreground">{u.email}{!u.isVerified && ' · belum verifikasi'}</span>
+                    <span className="text-sm text-muted-foreground">{u.email}{!u.isVerified && ' · belum verifikasi'}</span>
                   </TableCell>
                   <TableCell>
                     <Select value={u.role} disabled={u.id === me?.id} onValueChange={(role) => changeRole(u, role)}>
@@ -136,14 +136,14 @@ export default function UsersTab() {
                   <TableCell><Badge variant={u.isActive ? 'default' : 'outline'}>{u.isActive ? 'Aktif' : 'Nonaktif'}</Badge></TableCell>
                   <TableCell className="text-right">
                     {u.id === me?.id
-                      ? <span className="text-xs text-muted-foreground">Akunmu sendiri</span>
+                      ? <span className="text-sm text-muted-foreground">Akunmu sendiri</span>
                       : <Button variant="outline" disabled={busy} aria-label={`${u.isActive ? 'Nonaktifkan' : 'Aktifkan'} ${u.name}`} onClick={() => toggle(u)}>{u.isActive ? 'Nonaktifkan' : 'Aktifkan'}</Button>}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-          {data.length >= 100 && <p className="text-xs text-muted-foreground">Menampilkan 100 akun terbaru. Gunakan pencarian untuk menemukan akun lain.</p>}
+          {data.length >= 100 && <p className="text-sm text-muted-foreground">Menampilkan 100 akun terbaru. Gunakan pencarian untuk menemukan akun lain.</p>}
         </>
       )}
       {creating && <NewTeacher onCreated={() => { setInput(''); setQ(''); done() }} onClose={() => setCreating(false)} />}

@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { eyebrow, h1 } from '@/content/shared.jsx'
+import { h1 } from '@/content/shared.jsx'
 import LogTab from '@/admin/LogTab.jsx'
 import UsersTab from '@/admin/UsersTab.jsx'
 
@@ -12,7 +12,6 @@ export default function Admin() {
   return (
     <div className="space-y-6">
       <div>
-        <p className={eyebrow}>Admin · Lab Gerak</p>
         <h1 className={h1}>Dasbor Admin</h1>
       </div>
       <Tabs value={tab} onValueChange={(t) => setQuery({ tab: t }, { replace: true })} className="gap-6">

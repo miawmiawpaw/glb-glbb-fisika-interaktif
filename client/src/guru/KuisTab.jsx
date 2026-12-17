@@ -49,7 +49,7 @@ function Form({ initial, classes, done }) {
   return (
     <form onSubmit={save} data-dirty={dirty || undefined} noValidate className="max-w-xl space-y-6">
       <Button type="button" variant="ghost" onClick={() => (!dirty || leaveOk()) && done()}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
-      <h2 className="text-xl font-bold text-primary">{initial.id ? 'Edit kuis' : 'Kuis baru'}</h2>
+      <h2 className="text-primary">{initial.id ? 'Edit kuis' : 'Kuis baru'}</h2>
       <Field name="title" label="Judul kuis" value={v.title} onChange={set('title')} maxLength={160} error={fields.title} hint="3–160 karakter." />
       <Choice id="topicId" label="Topik" value={v.topicId} onChange={set('topicId')} options={topics} error={fields.topicId} />
       <div className="grid gap-4 sm:grid-cols-3">
@@ -74,7 +74,7 @@ function Form({ initial, classes, done }) {
             {[...hidden.map((id) => ({ id, prompt: `Soal #${id} bukan buatanmu. Kalau dilepas, tidak bisa dipilih lagi.` })), ...questions].map((q) => (
               <label key={q.id} className={`${check} py-2`}>
                 <input type="checkbox" className={box} checked={v.questionIds.includes(q.id)} onChange={() => toggle(q.id)} />
-                <span className="min-w-0 break-words"><span className="font-mono text-xs text-muted-foreground">{q.topicSlug?.toUpperCase()}</span> {q.prompt}</span>
+                <span className="min-w-0 break-words"><span className="font-mono text-sm text-muted-foreground">{q.topicSlug?.toUpperCase()}</span> {q.prompt}</span>
               </label>
             ))}
           </div>
@@ -105,7 +105,7 @@ export default function KuisTab() {
           <li key={q.id} className={row}>
             <div className="min-w-0 space-y-1">
               <p className="font-semibold break-words">{q.title}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {q.topicSlug.toUpperCase()} · {q.questionIds.length} soal · {(q.timeLimitSec / 60).toLocaleString('id-ID')} menit · {q.maxAttempts} kesempatan · tuntas {q.passScore}
                 {' · '}{q.classId ? classes.find((c) => c.id === q.classId)?.name ?? `Kelas #${q.classId}` : 'Semua siswa'}
               </p>

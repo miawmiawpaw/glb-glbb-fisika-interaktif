@@ -63,19 +63,15 @@ export default function SimParabola() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Simulasi · Parabola</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-primary md:text-3xl">Gerak parabola</h1>
-        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          Petunjuk: isi nilai (boleh pakai koma, mis. 2,5), lalu tekan Jalankan atau Enter. Gerak parabola adalah gabungan GLB arah mendatar (vx tetap) dan GLBB arah tegak (vy berubah karena gravitasi).
-        </p>
+        <h1 className="text-primary">Gerak parabola</h1>
+        <p className="mt-2 text-muted-foreground">Petunjuk: ubah nilai, lalu tekan Jalankan.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
           <Card className="gap-0 py-0">
             <CardHeader className="border-b py-4">
-              <CardTitle className="font-bold"><h2>Pengaturan</h2></CardTitle>
-              <CardDescription>Ubah nilai, lalu tekan Jalankan.</CardDescription>
+              <CardTitle><h2 className="type-h3 text-primary">Pengaturan</h2></CardTitle>
             </CardHeader>
             <CardContent className="py-5">
               <form noValidate onSubmit={start} className="space-y-6">
@@ -122,7 +118,7 @@ export default function SimParabola() {
               <div className="grid gap-6 xl:grid-cols-2">
                 <Card className="min-w-0 self-start">
                   <CardHeader>
-                    <CardTitle className="font-bold"><h2>Tabel hasil</h2></CardTitle>
+                    <CardTitle><h2 className="type-h3 text-primary">Tabel hasil</h2></CardTitle>
                     <CardDescription>Dari saat dilempar sampai menyentuh tanah</CardDescription>
                   </CardHeader>
                   <CardContent>

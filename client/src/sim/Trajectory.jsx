@@ -104,7 +104,7 @@ export default function Trajectory({ run, t, speedup }) {
   return (
     <section aria-label="Animasi" className="bg-grid-mm overflow-hidden rounded-xl border">
       <div className="flex flex-wrap items-start justify-between gap-2 p-3 pb-0">
-        <dl className="grid grid-cols-[auto_auto] gap-x-1.5 rounded-lg border bg-background/95 px-3 py-2 font-mono text-xs leading-5 tabular-nums">
+        <dl className="grid grid-cols-[auto_auto] gap-x-1.5 rounded-lg border bg-background/95 px-3 py-2 font-mono text-sm leading-5 tabular-nums">
           {readout.map(([k, v, unit]) => (
             <div key={k} className="contents">
               <dt>{k} =</dt><dd className="text-right font-bold text-primary">{`${fixed(v)} ${unit}`}</dd>
@@ -112,15 +112,12 @@ export default function Trajectory({ run, t, speedup }) {
           ))}
         </dl>
         {speedup > 1 && (
-          <Badge variant="outline" className="h-7 gap-1.5 bg-background px-2.5 text-xs">
+          <Badge variant="outline" className="h-7 gap-1.5 bg-background px-2.5 text-sm">
             <Gauge aria-hidden="true" /> Animasi dipercepat ×{fmt(speedup, 1)}
           </Badge>
         )}
       </div>
       <P5Canvas sketch={sketch} props={props} height={390} />
-      <p className="px-3 pb-2 text-xs text-muted-foreground">
-        Bulatan oranye = benda. Panah penuh = vx (tetap), panah putus-putus = vy (berubah; vy negatif = ke bawah). Skala mendatar dan tegak sama.
-      </p>
     </section>
   )
 }

@@ -99,19 +99,18 @@ export default function Track({ t, tEnd, x, v, speedup, range, marker, ghost }) 
   return (
     <section aria-label="Animasi" className="bg-grid-mm relative overflow-hidden rounded-xl border">
       <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-start justify-between gap-2">
-        <dl className="grid grid-cols-[auto_auto] gap-x-1.5 rounded-lg border bg-background/95 px-3 py-2 font-mono text-xs leading-5 tabular-nums">
+        <dl className="grid grid-cols-[auto_auto] gap-x-1.5 rounded-lg border bg-background/95 px-3 py-2 font-mono text-sm leading-5 tabular-nums">
           <dt>t =</dt><dd className="font-bold text-primary">{fmt(t, 1)} s</dd>
           <dt>x =</dt><dd className="font-bold text-primary">{fmt(x(t), 1)} m</dd>
           <dt>v =</dt><dd className="font-bold text-primary">{fmt(v(t), 1)} m/s</dd>
         </dl>
         {speedup > 1 && (
-          <Badge variant="outline" className="h-7 gap-1.5 bg-background px-2.5 text-xs">
+          <Badge variant="outline" className="h-7 gap-1.5 bg-background px-2.5 text-sm">
             <Gauge aria-hidden="true" /> Animasi dipercepat ×{fmt(speedup, 1)}
           </Badge>
         )}
       </div>
       <P5Canvas sketch={sketch} props={props} height={ghost ? H + LANE : H} />
-      <p className="px-3 pb-2 text-xs text-muted-foreground">Kotak oranye = {ghost ? 'benda GLBB, kotak biru berlabel = benda GLB' : 'benda'}, kotak putus-putus = posisi sebelumnya</p>
     </section>
   )
 }

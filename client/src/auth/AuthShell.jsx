@@ -19,8 +19,7 @@ export function AuthShell({ title, desc, children, footer }) {
       <Card className="mx-auto w-full max-w-md [--card-spacing:--spacing(6)]">
         <CardContent className="space-y-6">
           <div>
-            <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Akun · Lab Gerak</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-primary">{title}</h1>
+            <h1 className="text-primary">{title}</h1>
             {desc && <p className="mt-2 text-muted-foreground">{desc}</p>}
           </div>
           {children}
@@ -40,7 +39,7 @@ export function Field({ name, label, error, hint, ...props }) {
     <div className="space-y-1.5">
       <Label htmlFor={name} className="font-semibold">{label}</Label>
       <Input id={name} name={name} required aria-invalid={error ? true : undefined} aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined} {...props} />
-      {hint && !error && <p id={`${name}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && !error && <p id={`${name}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
       <FieldError id={`${name}-error`}>{error}</FieldError>
     </div>
   )

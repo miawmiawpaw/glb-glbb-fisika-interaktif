@@ -1,17 +1,72 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/auth/AuthContext.jsx'
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
+const materi = [['/materi/glb', 'GLB'], ['/materi/glbb', 'GLBB'], ['/materi/parabola', 'Parabola']]
+
+const linkClass = (isActive) =>
+  `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium lg:px-2 xl:px-3 lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
+    isActive ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+  }`
+const item = ({ isActive }) => linkClass(isActive)
+
+// Pola disclosure: tombol + daftar link. Di mobile terbuka di tempat, di desktop jadi panel melayang.
+function MateriMenu({ onNavigate }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const button = useRef(null)
+  const { pathname } = useLocation()
+  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e) => !ref.current.contains(e.target) && setOpen(false)
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [open])
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open) return
+        e.stopPropagation() // Escape pertama menutup submenu, bukan menu mobile
+        setOpen(false)
+        button.current.focus()
+      }}
+      onBlur={(e) => e.relatedTarget && !ref.current.contains(e.relatedTarget) && setOpen(false)}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="menu-materi"
+        onClick={() => setOpen(!open)}
+        className={`${linkClass(pathname.startsWith('/materi/'))} w-full justify-between gap-1`}
+      >
+        Materi
+        <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <ul
+        id="menu-materi"
+        hidden={!open}
+        className="mt-1 space-y-1 pl-3 lg:absolute lg:top-full lg:left-0 lg:z-50 lg:min-w-44 lg:rounded-xl lg:border lg:bg-popover lg:p-1.5 lg:shadow-lg"
+      >
+        {materi.map(([to, label]) => (
+          <li key={to}>
+            <NavLink to={to} onClick={() => { setOpen(false); onNavigate() }} className={item}>{label}</NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function links(user) {
   const l = [
-    ['/', 'Beranda'],
-    ['/materi/glb', 'Materi GLB'],
-    ['/materi/glbb', 'Materi GLBB'],
-    ['/materi/parabola', 'Materi Parabola'],
     ['/simulasi/glb', 'Simulasi'],
     ['/contoh/glb', 'Contoh'],
   ]
@@ -49,10 +104,6 @@ export default function Layout() {
     if (!mainRef.current.contains(document.activeElement)) mainRef.current.focus({ preventScroll: true })
   }, [pathname])
   const close = () => setOpen(false)
-  const item = ({ isActive }) =>
-    `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium lg:px-2 xl:px-3 lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
-      isActive ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-    }`
 
   useEffect(() => {
     if (!open) return
@@ -97,8 +148,10 @@ export default function Layout() {
             aria-label="Menu utama"
             className={`${open ? 'flex' : 'hidden'} absolute left-0 right-0 top-full z-40 flex-col gap-1 border-b bg-background p-3 shadow-lg lg:static lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
           >
+            <NavLink to="/" end onClick={close} className={item}>Beranda</NavLink>
+            <MateriMenu onNavigate={close} />
             {links(user).map(([to, label]) => (
-              <NavLink key={to} to={to} end={to === '/'} onClick={close} className={item}>
+              <NavLink key={to} to={to} onClick={close} className={item}>
                 {label}
               </NavLink>
             ))}

@@ -20,8 +20,8 @@ export default function Result({ data, unsent = {} }) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="border-b pb-5">
-        <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Hasil kuis</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-primary md:text-3xl">{data.title}</h1>
+        <h1 className="text-primary">{data.title}</h1>
+        <p className="mt-2 text-muted-foreground">Hasil kuis</p>
       </div>
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
@@ -52,30 +52,30 @@ export default function Result({ data, unsent = {} }) {
         </Alert>
       )}
       <section className="space-y-5" aria-labelledby="pembahasan">
-        <h2 id="pembahasan" className="text-xl font-bold text-primary">Jawaban & pembahasan</h2>
+        <h2 id="pembahasan" className="text-primary">Jawaban & pembahasan</h2>
         {data.results.map((r, i) => (
           <Card key={r.questionId}>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-mono text-xs font-bold tracking-wide text-muted-foreground uppercase">Soal {i + 1}</h3>
+                <h3 className="text-base text-muted-foreground">Soal {i + 1}</h3>
                 <Badge variant="outline">
                   {r.isCorrect ? <CheckCircle2 className="text-success" aria-hidden="true" /> : <XCircle className="text-destructive" aria-hidden="true" />}
                   {r.isCorrect ? 'Benar' : 'Salah'}
                 </Badge>
               </div>
               <p className="leading-relaxed font-semibold break-words">{r.prompt}</p>
-              <dl className="grid gap-2 text-sm sm:grid-cols-2">
+              <dl className="grid gap-2 sm:grid-cols-2">
                 <div className="min-w-0 rounded-lg border p-3">
-                  <dt className="text-xs text-muted-foreground">Jawabanmu</dt>
+                  <dt className="text-sm text-muted-foreground">Jawabanmu</dt>
                   <dd className="mt-1 font-medium break-words">{show(r, r.answer)}</dd>
                 </div>
                 <div className="min-w-0 rounded-lg border bg-secondary p-3">
-                  <dt className="text-xs text-muted-foreground">Jawaban benar</dt>
+                  <dt className="text-sm text-muted-foreground">Jawaban benar</dt>
                   <dd className="mt-1 font-medium break-words">{show(r, r.correctAnswer)}</dd>
                 </div>
               </dl>
-              <div className="rounded-lg bg-muted p-3 text-sm">
-                <p className="text-xs font-bold text-muted-foreground">Pembahasan</p>
+              <div className="rounded-lg bg-muted p-3">
+                <p className="text-sm font-bold text-muted-foreground">Pembahasan</p>
                 <p className="mt-1 leading-relaxed break-words whitespace-pre-line">{r.explanation}</p>
               </div>
             </CardContent>

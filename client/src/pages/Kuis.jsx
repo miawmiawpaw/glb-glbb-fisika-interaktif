@@ -37,7 +37,7 @@ export default function Kuis() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-primary md:text-3xl">Kuis</h1>
+        <h1 className="text-primary">Kuis</h1>
         <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">
           Waktu mulai berjalan begitu kamu menekan Mulai dan tidak berhenti walau halaman ditutup. Nilai tertinggi yang dicatat.
         </p>
@@ -59,8 +59,8 @@ export default function Kuis() {
             <li key={q.id}>
               <Card className="h-full">
                 <CardHeader>
-                  <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">{topicLabel[q.topic] ?? q.topic}</p>
-                  <h2 className="text-lg font-bold break-words">{q.title}</h2>
+                  <h2 className="type-h3 break-words text-primary">{q.title}</h2>
+                  <p className="text-sm text-muted-foreground">{topicLabel[q.topic] ?? q.topic}</p>
                 </CardHeader>
                 <CardContent className="flex-1">
                   <dl className="space-y-2 text-sm">

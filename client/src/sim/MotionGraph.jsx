@@ -130,7 +130,7 @@ export default function MotionGraph({ series, xLabel, yLabel, cursorT, markers =
   ].join(' ')
   return (
     <div role="img" aria-label={`${title}. ${summary}`} className="bg-grid-mm min-w-0 rounded-lg border p-2 sm:p-3 sm:pb-0">
-      <p className="font-mono text-xs font-bold">{yLabel}</p>
+      <p className="font-mono text-sm font-bold">{yLabel}</p>
       <P5Canvas sketch={sketch} props={props} height={height} />
       <p className="sr-only">{summary}</p>
     </div>

@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthContext.jsx'
 import { AuthForm, Field } from '@/auth/AuthShell.jsx'
 import { h1 } from '@/content/shared.jsx'
 
-const h2 = 'text-lg font-bold text-primary'
+const h2 = 'text-primary'
 const list = 'list-disc space-y-1.5 pl-5'
 
 function HapusAkun() {

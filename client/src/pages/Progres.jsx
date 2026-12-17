@@ -42,7 +42,7 @@ function Kelas() {
 
   return (
     <Card>
-      <CardHeader><h2 className="text-lg font-bold text-primary">Kelas saya</h2></CardHeader>
+      <CardHeader><h2 className="text-primary">Kelas saya</h2></CardHeader>
       <CardContent className="space-y-5">
         {classes?.length === 0 && <p className="text-sm text-muted-foreground">Kamu belum bergabung di kelas mana pun.</p>}
         {classes?.length > 0 && (
@@ -50,7 +50,7 @@ function Kelas() {
             {classes.map((c) => (
               <li key={c.id} className="rounded-lg border p-3 text-sm">
                 <span className="font-semibold break-words">{c.name}</span>
-                <span className="block text-xs text-muted-foreground">Guru: {c.teacherName}</span>
+                <span className="block text-sm text-muted-foreground">Guru: {c.teacherName}</span>
               </li>
             ))}
           </ul>
@@ -61,7 +61,7 @@ function Kelas() {
             <Input id="kode-kelas" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={6} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-invalid={!!error} aria-describedby="kode-kelas-info" className="min-w-0 font-mono uppercase" />
             <Button type="submit" disabled={busy}>Gabung</Button>
           </div>
-          <div id="kode-kelas-info" aria-live="polite" className="text-xs">
+          <div id="kode-kelas-info" aria-live="polite" className="text-sm">
             {error
               ? <p className="text-destructive">{error}</p>
               : message
@@ -97,7 +97,7 @@ export default function Progres() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-primary md:text-3xl">Progres Saya</h1>
+        <h1 className="text-primary">Progres Saya</h1>
         <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">Materi yang sudah kamu pelajari dan riwayat nilai kuismu.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -108,7 +108,7 @@ export default function Progres() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <Card>
-            <CardHeader><h2 className="text-lg font-bold text-primary">Riwayat nilai kuis</h2></CardHeader>
+            <CardHeader><h2 className="text-primary">Riwayat nilai kuis</h2></CardHeader>
             <CardContent>
               {history.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Belum ada kuis yang selesai. <Link to="/kuis" className={link}>Kerjakan kuis</Link></p>
@@ -146,7 +146,7 @@ export default function Progres() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><h2 className="text-lg font-bold text-primary">Materi</h2></CardHeader>
+            <CardHeader><h2 className="text-primary">Materi</h2></CardHeader>
             <CardContent>
               {materials.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Belum ada materi yang dibuka. <Link to="/materi/glb" className={link}>Mulai dari GLB</Link></p>
@@ -156,7 +156,7 @@ export default function Progres() {
                     <li key={m.materialId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
                       <div className="min-w-0">
                         <p className="font-medium break-words">{m.title}</p>
-                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                           {topicLabel[m.topicSlug] ?? m.topicSlug} ·
                           {m.completedAt ? <><CheckCircle2 className="size-3.5 text-success" aria-hidden="true" /> Selesai</> : ` Terakhir di bagian ${m.lastSection + 1}`}
                         </p>

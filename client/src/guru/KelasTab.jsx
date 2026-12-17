@@ -27,14 +27,14 @@ function Recap({ cls, back }) {
     <div className="space-y-6">
       <Button variant="ghost" onClick={back}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-bold text-primary">Rekap {cls.name}</h2>
+        <h2 className="text-primary">Rekap {cls.name}</h2>
         <Button disabled={!data || busy} onClick={() => run(() => downloadRecap(cls.id, cls.code))}><Download data-icon="inline-start" /> Unduh Excel</Button>
       </div>
       <ErrorAlert error={error} />
       {!data ? <Status error={loadError} /> : (
         <>
           <section className="space-y-3">
-            <h3 className="font-semibold">Nilai tertinggi per siswa</h3>
+            <h3>Nilai tertinggi per siswa</h3>
             {!data.students.length ? <p className="text-sm text-muted-foreground">Belum ada siswa yang bergabung. Bagikan kode <span className="font-mono">{cls.code}</span>.</p> : (
               <Table>
                 <TableHeader>
@@ -47,7 +47,7 @@ function Recap({ cls, back }) {
                 <TableBody>
                   {data.students.map((s) => (
                     <TableRow key={s.id}>
-                      <TableCell><span className="block font-medium">{s.name}</span><span className="text-xs text-muted-foreground">{s.email}</span></TableCell>
+                      <TableCell><span className="block font-medium">{s.name}</span><span className="text-sm text-muted-foreground">{s.email}</span></TableCell>
                       {data.quizzes.map((q) => <TableCell key={q.id} className={cell}>{num(s.scores[q.id])}</TableCell>)}
                       <TableCell className={cell}>{s.materialsCompleted}/{s.materialsTotal}</TableCell>
                     </TableRow>
@@ -57,7 +57,7 @@ function Recap({ cls, back }) {
             )}
           </section>
           <section className="space-y-3">
-            <h3 className="font-semibold">Ringkasan per kuis</h3>
+            <h3>Ringkasan per kuis</h3>
             {!data.quizzes.length ? <p className="text-sm text-muted-foreground">Belum ada kuis untuk kelas ini.</p> : (
               <Table>
                 <TableHeader>
@@ -87,11 +87,11 @@ function Recap({ cls, back }) {
             )}
           </section>
           <section className="space-y-3">
-            <h3 className="font-semibold">Soal paling sering salah</h3>
+            <h3>Soal paling sering salah</h3>
             {!data.quizzes.some((q) => data.mostMissed[q.id].length) ? <p className="text-sm text-muted-foreground">Belum ada jawaban salah.</p> :
               data.quizzes.filter((q) => data.mostMissed[q.id].length).map((q) => (
                 <div key={q.id} className="space-y-1.5">
-                  <h4 className="text-sm font-medium text-primary">{q.title}</h4>
+                  <h4 className="text-base font-semibold text-primary">{q.title}</h4>
                   <ol className="list-decimal space-y-1 pl-5 text-sm">
                     {data.mostMissed[q.id].map((m) => (
                       <li key={m.questionId}>{m.prompt} <span className="text-muted-foreground">(salah <span className="font-mono tabular-nums">{m.wrongCount}</span> dari <span className="font-mono tabular-nums">{m.attemptCount}</span>)</span></li>
@@ -125,7 +125,7 @@ export default function KelasTab() {
   return (
     <div className="space-y-6">
       <form onSubmit={create} noValidate className="max-w-xl space-y-3">
-        <Field name="name" label="Nama kelas baru" placeholder="XI IPA 2" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} error={fields.name} />
+        <Field name="name" label="Nama kelas baru" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} error={fields.name} />
         <Button type="submit" disabled={busy}><Plus data-icon="inline-start" /> Buat kelas</Button>
       </form>
       {!fields.name && <ErrorAlert error={error} />}
@@ -135,7 +135,7 @@ export default function KelasTab() {
           <li key={c.id} className={row}>
             <div className="min-w-0 space-y-1">
               <p className="font-semibold break-words">{c.name}</p>
-              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span>Kode <span className="font-mono text-sm font-semibold tracking-widest text-foreground select-all">{c.code}</span></span>
                 <Badge variant={c.isActive ? 'default' : 'outline'}>{c.isActive ? 'Aktif' : 'Nonaktif'}</Badge>
                 {c.memberCount} siswa

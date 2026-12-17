@@ -67,7 +67,7 @@ export default function SimGlb() {
 
   const unitSelect = (
     <Select value={unit} onValueChange={setUnit}>
-      <SelectTrigger aria-label="Satuan kecepatan" className="ml-2 w-28 shrink-0 font-mono text-xs">
+      <SelectTrigger aria-label="Satuan kecepatan" className="ml-2 w-28 shrink-0 font-mono text-sm">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -80,19 +80,15 @@ export default function SimGlb() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Simulasi · GLB</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-primary md:text-3xl">Gerak lurus beraturan</h1>
-        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          Petunjuk: isi nilai (boleh pakai koma, mis. 2,5), lalu tekan Jalankan atau Enter. Pada GLB kecepatan tetap, sehingga grafik x–t berupa garis lurus dan grafik v–t mendatar.
-        </p>
+        <h1 className="text-primary">Gerak lurus beraturan</h1>
+        <p className="mt-2 text-muted-foreground">Petunjuk: ubah nilai, lalu tekan Jalankan.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <Card className="gap-0 py-0">
             <CardHeader className="border-b py-4">
-              <CardTitle className="font-bold"><h2>Pengaturan</h2></CardTitle>
-              <CardDescription>Ubah nilai, lalu tekan Jalankan.</CardDescription>
+              <CardTitle><h2 className="type-h3 text-primary">Pengaturan</h2></CardTitle>
             </CardHeader>
             <CardContent className="py-5">
               <form noValidate onSubmit={start} className="space-y-6">
@@ -112,7 +108,6 @@ export default function SimGlb() {
                       <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={segment(mode === k)}>{label}</button>
                     ))}
                   </div>
-                  {mode === 'cari' && <p className="mt-2 text-xs text-muted-foreground">Isi dua dari s, v, t. Kosongkan satu yang ingin dicari.</p>}
                 </fieldset>
 
                 <div className="space-y-4">
@@ -151,8 +146,8 @@ export default function SimGlb() {
               <Track t={Math.min(tSim, run.t)} tEnd={run.t} x={x} v={v} speedup={speedup} />
               <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="font-bold"><h2>Grafik</h2></CardTitle>
-                  <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                  <CardTitle><h2 className="type-h3 text-primary">Grafik</h2></CardTitle>
+                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1.5"><svg width="24" height="6" aria-hidden="true"><line x1="0" x2="24" y1="3" y2="3" stroke={palette.glb.color} strokeWidth="2.5" strokeDasharray="5 3" /></svg>GLB (putus-putus)</span>
                     <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-orange" aria-hidden="true" />posisi sekarang</span>
                   </div>
@@ -165,7 +160,7 @@ export default function SimGlb() {
               <div className="grid gap-6 xl:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="font-bold"><h2>Tabel hasil</h2></CardTitle>
+                    <CardTitle><h2 className="type-h3 text-primary">Tabel hasil</h2></CardTitle>
                     <CardDescription>Keadaan akhir gerak</CardDescription>
                   </CardHeader>
                   <CardContent>

@@ -104,19 +104,15 @@ export default function SimGlbb() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Simulasi · GLBB</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-primary md:text-3xl">Gerak lurus berubah beraturan</h1>
-        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          Petunjuk: isi nilai (boleh pakai koma, mis. 2,5), lalu tekan Jalankan atau Enter. Pada GLBB percepatan tetap, sehingga grafik x–t melengkung dan grafik v–t berupa garis lurus miring.
-        </p>
+        <h1 className="text-primary">Gerak lurus berubah beraturan</h1>
+        <p className="mt-2 text-muted-foreground">Petunjuk: ubah nilai, lalu tekan Jalankan.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
           <Card className="gap-0 py-0">
             <CardHeader className="border-b py-4">
-              <CardTitle className="font-bold"><h2>Pengaturan</h2></CardTitle>
-              <CardDescription>Ubah nilai, lalu tekan Jalankan.</CardDescription>
+              <CardTitle><h2 className="type-h3 text-primary">Pengaturan</h2></CardTitle>
             </CardHeader>
             <CardContent className="py-5">
               <form noValidate onSubmit={start} className="space-y-6">
@@ -136,7 +132,6 @@ export default function SimGlbb() {
                       <button key={label} type="button" aria-pressed={compare === k} onClick={() => setCompare(k)} className={segment(compare === k)}>{label}</button>
                     ))}
                   </div>
-                  {compare && <p className="mt-2 text-xs text-muted-foreground">Kedua benda memakai x₀, v₀, dan t yang sama. Benda GLB memakai a = 0.</p>}
                 </fieldset>
 
                 <div className="space-y-2">
@@ -146,8 +141,8 @@ export default function SimGlbb() {
                       <OctagonMinus aria-hidden="true" /> Mode pengereman{brake ? ': aktif' : ''}
                     </Toggle>
                   </div>
-                  {freeFall && <p role="status" className="text-xs text-muted-foreground">Jatuh bebas: v₀ = 0, a = 9,8 m/s² (arah bawah positif).</p>}
-                  {brake && <p className="text-xs text-muted-foreground">Benda tetap diam setelah kecepatannya mencapai 0, tidak berbalik arah. Tekan Jalankan untuk menerapkan.</p>}
+                  {freeFall && <p role="status" className="text-sm text-muted-foreground">Jatuh bebas: v₀ = 0, a = 9,8 m/s² (arah bawah positif).</p>}
+                  {brake && <p className="text-sm text-muted-foreground">Benda tetap diam setelah kecepatannya 0.</p>}
                 </div>
 
                 <div className="space-y-4">
@@ -192,8 +187,8 @@ export default function SimGlbb() {
               )}
               <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="font-bold"><h2>Grafik</h2></CardTitle>
-                  <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                  <CardTitle><h2 className="type-h3 text-primary">Grafik</h2></CardTitle>
+                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1.5"><svg width="24" height="6" aria-hidden="true"><line x1="0" x2="24" y1="3" y2="3" stroke={palette.glbb.color} strokeWidth="2.5" /></svg>GLBB (garis penuh)</span>
                     {compare && <span className="flex items-center gap-1.5"><svg width="24" height="6" aria-hidden="true"><line x1="0" x2="24" y1="3" y2="3" stroke={palette.glb.color} strokeWidth="2.5" strokeDasharray="5 3" /></svg>GLB (putus-putus)</span>}
                     <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-orange" aria-hidden="true" />posisi sekarang</span>
@@ -207,7 +202,7 @@ export default function SimGlbb() {
               <div className="grid gap-6 xl:grid-cols-2">
                 <Card className="min-w-0 self-start">
                   <CardHeader>
-                    <CardTitle className="font-bold"><h2>Tabel hasil</h2></CardTitle>
+                    <CardTitle><h2 className="type-h3 text-primary">Tabel hasil</h2></CardTitle>
                     <CardDescription>Keadaan akhir gerak</CardDescription>
                   </CardHeader>
                   <CardContent>

@@ -29,7 +29,7 @@ function McOptions({ q, i, value, onChange, disabled }) {
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-input font-mono text-sm font-bold text-muted-foreground peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground">
               {letter(k)}
             </span>
-            <span className="min-w-0 flex-1 text-[15px] font-medium break-words">{o.text}</span>
+            <span className="min-w-0 flex-1 text-base font-medium break-words">{o.text}</span>
             <Check className="size-5 text-primary opacity-0 peer-checked:opacity-100" aria-hidden="true" />
           </label>
         )
@@ -42,8 +42,8 @@ function NumericAnswer({ i, value, onChange, disabled }) {
   return (
     <div className="max-w-xs space-y-1.5">
       <Label htmlFor={`soal-${i}-isian`} className="font-semibold">Jawaban</Label>
-      <Input id={`soal-${i}-isian`} inputMode="text" autoComplete="off" maxLength={100} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} placeholder="mis. 12,5" aria-describedby={`soal-${i}-bantuan`} className="h-12 font-mono text-lg tabular-nums" />
-      <p id={`soal-${i}-bantuan`} className="text-xs text-muted-foreground">Isi angkanya saja. Boleh pakai koma atau titik, mis. 12,5 atau 12.5</p>
+      <Input id={`soal-${i}-isian`} inputMode="text" autoComplete="off" maxLength={100} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={`soal-${i}-bantuan`} className="h-12 font-mono text-lg tabular-nums" />
+      <p id={`soal-${i}-bantuan`} className="text-sm text-muted-foreground">Isi angkanya saja, mis. 12,5</p>
     </div>
   )
 }
@@ -152,9 +152,8 @@ export default function Attempt({ data, onDone }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
         <div className="min-w-0">
-          <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Kuis{quiz && ` · ${topicLabel[quiz.topic] ?? quiz.topic}`}</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-primary md:text-3xl">{data.title}</h1>
-          {quiz && <p className="mt-1 text-sm text-muted-foreground">Kesempatan ke-{quiz.attemptsUsed} dari {quiz.maxAttempts} · nilai ketuntasan {quiz.passScore}</p>}
+          <h1 className="text-primary">{data.title}</h1>
+          {quiz && <p className="mt-2 text-sm text-muted-foreground">{topicLabel[quiz.topic] ?? quiz.topic} · Kesempatan ke-{quiz.attemptsUsed} dari {quiz.maxAttempts} · nilai ketuntasan {quiz.passScore}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className={cn("flex items-center gap-1.5 text-sm text-muted-foreground", !status.savedAt && "sr-only")} role="status">
@@ -180,7 +179,7 @@ export default function Attempt({ data, onDone }) {
         <aside className="order-first lg:order-last lg:sticky lg:top-24 lg:self-start">
           <Card>
             <CardHeader>
-              <CardTitle className="font-bold">Daftar soal</CardTitle>
+              <CardTitle className="type-h3">Daftar soal</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <nav aria-label="Navigasi soal">
@@ -205,7 +204,7 @@ export default function Attempt({ data, onDone }) {
                   ))}
                 </ul>
               </nav>
-              <ul className="space-y-1.5 text-xs text-muted-foreground">
+              <ul className="space-y-1.5 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2"><span className="size-3.5 rounded bg-primary" aria-hidden="true" /> Sudah dijawab (bertanda centang)</li>
                 <li className="flex items-center gap-2"><span className="size-3.5 rounded border-2 border-input" aria-hidden="true" /> Belum dijawab</li>
                 <li className="flex items-center gap-2"><span className="size-3.5 rounded ring-2 ring-orange-ink" aria-hidden="true" /> Sedang dibuka</li>
@@ -224,8 +223,8 @@ export default function Attempt({ data, onDone }) {
             <Card key={q.id} id={`soal-${i}`} onFocus={() => go(i)} className={cn('scroll-mt-24', i === current && 'ring-2 ring-primary/30')}>
               <CardContent className="space-y-5">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="font-mono text-xs font-bold tracking-wide text-muted-foreground uppercase">Soal {i + 1} dari {questions.length}</p>
-                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{q.type === 'mc' ? 'Pilihan ganda' : 'Isian angka'}</span>
+                  <p className="text-sm font-medium text-muted-foreground">Soal {i + 1} dari {questions.length}</p>
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-medium text-muted-foreground">{q.type === 'mc' ? 'Pilihan ganda' : 'Isian angka'}</span>
                 </div>
                 <p id={`soal-${i}-teks`} className="text-lg leading-relaxed font-semibold break-words text-foreground">{q.prompt}</p>
                 {q.type === 'mc'

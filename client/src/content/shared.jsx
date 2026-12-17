@@ -4,8 +4,7 @@ import { api } from '@/api.js'
 
 export const topics = [['glb', 'GLB'], ['glbb', 'GLBB'], ['parabola', 'Parabola']]
 export const simUrl = (type, params = {}) => `/simulasi/${type}?${new URLSearchParams(params)}`
-export const eyebrow = 'font-mono text-xs font-medium tracking-wide text-orange-ink uppercase'
-export const h1 = 'mt-1 text-2xl font-extrabold tracking-tight text-primary md:text-3xl'
+export const h1 = 'text-primary' // ukuran & bobot dari type-h1 (index.css)
 
 /** GET /api<path>; hasil diikat ke path-nya, jadi respons lama tidak tampil setelah path berubah. */
 export function useApi(path) {

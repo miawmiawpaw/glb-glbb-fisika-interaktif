@@ -42,7 +42,7 @@ function Form({ initial, done }) {
   return (
     <form onSubmit={save} data-dirty={dirty || undefined} noValidate className="max-w-xl space-y-6">
       <Button type="button" variant="ghost" onClick={() => (!dirty || leaveOk()) && done()}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
-      <h2 className="text-xl font-bold text-primary">{initial.id ? 'Edit soal' : 'Soal baru'}</h2>
+      <h2 className="text-primary">{initial.id ? 'Edit soal' : 'Soal baru'}</h2>
       {initial.usedInAttempts && <p className="text-sm text-muted-foreground">Soal ini sudah pernah dikerjakan siswa. Menyimpan akan membuat versi baru; riwayat dan nilai lama tidak berubah.</p>}
       <Choice id="topicId" label="Topik" value={v.topicId} onChange={set('topicId')} options={topics} error={fields.topicId} />
       <Choice id="type" label="Jenis soal" value={v.type} onChange={(t) => setV({ ...v, type: t, answerKey: '' })} options={types} error={fields.type} />
@@ -105,7 +105,7 @@ export default function SoalTab() {
           <li key={q.id} className={row}>
             <div className="min-w-0 space-y-1">
               <p className="line-clamp-3 break-words">{q.prompt}</p>
-              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <Badge variant="outline">{q.type === 'mc' ? 'Pilihan ganda' : 'Isian angka'}</Badge>
                 {q.topicSlug.toUpperCase()}
                 {q.usedInAttempts && <span>· sudah dikerjakan</span>}

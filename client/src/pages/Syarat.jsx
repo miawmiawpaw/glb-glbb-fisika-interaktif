@@ -16,7 +16,7 @@ export default function Syarat() {
       <h1 className={h1}>Syarat &amp; Ketentuan</h1>
       {sections.map(([title, text]) => (
         <section key={title} className="space-y-2">
-          <h2 className="text-lg font-bold text-primary">{title}</h2>
+          <h2 className="text-primary">{title}</h2>
           <p>{text}</p>
         </section>
       ))}

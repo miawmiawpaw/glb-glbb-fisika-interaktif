@@ -10,8 +10,8 @@ export default function TopicCard({ code, title, description, formula, visual, p
     <Card className="gap-0 py-0 transition-shadow hover:shadow-lg hover:shadow-primary/5">
       {visual && <div className="bg-grid-mm border-b px-4 py-5">{visual}</div>}
       <CardHeader className="pt-5">
-        {code && <p className="font-mono text-xs font-medium text-orange-ink">{code}</p>}
-        <CardTitle className="text-lg font-bold text-primary">{title}</CardTitle>
+        <CardTitle className="type-h3 text-primary">{title}</CardTitle>
+        {code && <p className="text-sm text-muted-foreground">{code}</p>}
         <CardDescription className="leading-relaxed">{description}</CardDescription>
       </CardHeader>
       <CardContent className="mt-4 flex-1 space-y-4 pb-5">
@@ -22,7 +22,7 @@ export default function TopicCard({ code, title, description, formula, visual, p
         )}
         {progress != null && (
           <div className="space-y-1.5">
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex justify-between text-sm text-muted-foreground">
               <span>Progres materi</span>
               <span className="font-mono tabular-nums">{progress}%</span>
             </div>

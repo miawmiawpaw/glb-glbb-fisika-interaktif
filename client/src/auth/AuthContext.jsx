@@ -51,7 +51,7 @@ export function RequireRole({ roles, children }) {
   if (!roles.includes(user.role)) {
     return (
       <section className="mx-auto max-w-3xl">
-        <h1 className="text-2xl font-bold tracking-tight">Tidak punya akses</h1>
+        <h1 className="text-primary">Tidak punya akses</h1>
         <p className="mt-2 text-muted-foreground">Akun Anda tidak memiliki izin untuk membuka halaman ini.</p>
       </section>
     )

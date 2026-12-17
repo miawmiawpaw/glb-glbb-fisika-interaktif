@@ -32,8 +32,8 @@ export default function LogTab() {
       <TableBody>
         {data.map((l) => (
           <TableRow key={l.id}>
-            <TableCell className="font-mono text-xs tabular-nums">{when(l.createdAt)}</TableCell>
-            <TableCell>{l.user ? <><span className="block font-medium">{l.user.name}</span><span className="text-xs text-muted-foreground">{l.user.email}</span></> : <span className="text-muted-foreground">Akun terhapus</span>}</TableCell>
+            <TableCell className="font-mono text-sm tabular-nums">{when(l.createdAt)}</TableCell>
+            <TableCell>{l.user ? <><span className="block font-medium">{l.user.name}</span><span className="text-sm text-muted-foreground">{l.user.email}</span></> : <span className="text-muted-foreground">Akun terhapus</span>}</TableCell>
             <TableCell>{labels[l.action] ?? l.action}</TableCell>
             <TableCell>{describe(l.target)}</TableCell>
           </TableRow>

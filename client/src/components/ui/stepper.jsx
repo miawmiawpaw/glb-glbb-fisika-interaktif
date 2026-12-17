@@ -71,7 +71,7 @@ const StepperIndicator = React.forwardRef(({ asChild = false, className, childre
   const { state, step, isLoading } = useStepItem()
   return (
     <span ref={ref}
-      className={cn("relative flex size-7 shrink-0 items-center justify-center rounded-full border border-input bg-background font-mono text-xs font-medium text-muted-foreground tabular-nums data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=completed]:border-primary data-[state=completed]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:text-primary-foreground", className)}
+      className={cn("relative flex size-7 shrink-0 items-center justify-center rounded-full border border-input bg-background font-mono text-sm font-medium text-muted-foreground tabular-nums data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=completed]:border-primary data-[state=completed]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:text-primary-foreground", className)}
       data-state={state} {...props}>
       {asChild ? children : (
         <>

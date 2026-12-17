@@ -15,7 +15,7 @@ function SessionExpired({ id }) {
   return (
     <Card className="mx-auto max-w-md">
       <CardContent className="space-y-4">
-        <h1 className="text-2xl font-extrabold tracking-tight text-primary md:text-3xl">Sesi berakhir, silakan login ulang</h1>
+        <h1 className="text-primary">Sesi berakhir, silakan login ulang</h1>
         <p role="alert" className="leading-relaxed text-muted-foreground">
           Jawaban yang belum terkirim tersimpan di perangkat ini. Setelah masuk lagi, kamu akan kembali ke kuis ini. Waktu kuis tetap berjalan.
         </p>

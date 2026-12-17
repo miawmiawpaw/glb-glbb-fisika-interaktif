@@ -6,7 +6,7 @@ import { useAuth } from '@/auth/AuthContext.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import MotionDemo from '@/content/MotionDemo.jsx'
-import { Status, TopicNav, eyebrow, h1, simUrl, topics, useApi } from '@/content/shared.jsx'
+import { Status, TopicNav, h1, simUrl, useApi } from '@/content/shared.jsx'
 
 function Media({ type, url, alt, captions_url }) {
   return (
@@ -18,7 +18,7 @@ function Media({ type, url, alt, captions_url }) {
           {captions_url && <track kind="captions" src={captions_url} srcLang="id" label="Bahasa Indonesia" default />}
         </video>
       )}
-      {alt && <figcaption className="text-xs text-muted-foreground">{alt}</figcaption>}
+      {alt && <figcaption className="text-sm text-muted-foreground">{alt}</figcaption>}
     </figure>
   )
 }
@@ -70,7 +70,6 @@ export default function Materi() {
   return (
     <div className="space-y-6">
       <div>
-        <p className={eyebrow}>Materi · {topics.find(([s]) => s === slug)?.[1] ?? slug}</p>
         <h1 className={h1}>{topic.data.topic.title}</h1>
       </div>
       <TopicNav base="materi" current={slug} />
@@ -78,10 +77,10 @@ export default function Materi() {
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
           <section aria-labelledby="tujuan" className="rounded-xl border bg-muted/40 p-4">
-            <h2 id="tujuan" className="flex items-center gap-2 text-sm font-bold text-primary">
+            <h2 id="tujuan" className="type-h3 flex items-center gap-2 text-primary">
               <Target className="size-4" aria-hidden="true" /> Tujuan pembelajaran
             </h2>
-            <p className="mt-2 text-sm leading-relaxed whitespace-pre-line">{topic.data.topic.objectives}</p>
+            <p className="mt-2 leading-relaxed whitespace-pre-line">{topic.data.topic.objectives}</p>
           </section>
           {list.length > 1 && (
             <nav aria-label="Daftar materi" className="space-y-2">
@@ -94,12 +93,12 @@ export default function Materi() {
           )}
           {sections.length > 0 && (
             <nav aria-label="Bagian materi" className="hidden lg:block">
-              <h2 className="mb-2 text-sm font-semibold">Bagian</h2>
+              <h2 className="type-h3 mb-2">Bagian</h2>
               <ol className="space-y-1.5">
                 {sections.map((s, n) => (
                   <li key={n}>
                     <button type="button" onClick={() => go(n)} aria-current={n === i ? 'step' : undefined} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm text-muted-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/80 aria-[current=step]:bg-secondary aria-[current=step]:font-semibold aria-[current=step]:text-primary">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-input bg-background font-mono text-xs tabular-nums">{n + 1}</span>
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-input bg-background font-mono text-sm tabular-nums">{n + 1}</span>
                       {s.heading}
                     </button>
                   </li>
@@ -119,8 +118,8 @@ export default function Materi() {
               <Card>
                 <CardContent className="space-y-6">
                   <div>
-                    <p className="font-mono text-xs text-muted-foreground tabular-nums">Bagian {i + 1} dari {sections.length}</p>
-                    <h2 ref={heading} tabIndex={-1} className="mt-1 text-xl font-bold text-primary outline-none">{section.heading}</h2>
+                    <p className="text-sm text-muted-foreground tabular-nums">Bagian {i + 1} dari {sections.length}</p>
+                    <h2 ref={heading} tabIndex={-1} className="mt-1 text-primary outline-none">{section.heading}</h2>
                     <p className="mt-3 max-w-xl leading-relaxed whitespace-pre-line">{section.body}</p>
                   </div>
                   {i === 0 && <MotionDemo slug={slug} />}

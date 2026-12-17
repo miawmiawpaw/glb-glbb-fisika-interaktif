@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { eyebrow, h1 } from '@/content/shared.jsx'
+import { h1 } from '@/content/shared.jsx'
 import KelasTab from '@/guru/KelasTab.jsx'
 import KuisTab from '@/guru/KuisTab.jsx'
 import MateriTab from '@/guru/MateriTab.jsx'
@@ -15,7 +15,6 @@ export default function Guru() {
   return (
     <div className="space-y-6">
       <div>
-        <p className={eyebrow}>Guru · Lab Gerak</p>
         <h1 className={h1}>Dasbor Guru</h1>
       </div>
       <Tabs value={tab} activationMode="manual" onValueChange={(t) => (!document.querySelector('form[data-dirty]') || leaveOk()) && setQuery({ tab: t }, { replace: true })} className="gap-6">
