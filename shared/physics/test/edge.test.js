@@ -17,6 +17,9 @@ describe('GLBB tepi', () => {
     expect(glbb({ x0: 0, v0: 20, a: -5, t: 4 }).tStop).toBeNull()
     expect(glbb({ x0: 0, v0: 20, a: 5, t: 4 }).tStop).toBeNull()
   })
+  it('berhenti tepat di t akhir tidak dihitung berbalik walau ada galat float', () => {
+    expect(glbb({ x0: 0, v0: 0.3, a: -0.1, t: 3 }).tStop).toBeNull()
+  })
   it('brake menahan di titik berhenti', () => {
     const r = glbb({ x0: 0, v0: 20, a: -5, t: 6, brake: true })
     expect(r.v).toBe(0); expect(r.x).toBeCloseTo(40, 6); expect(r.distance).toBeCloseTo(40, 6)

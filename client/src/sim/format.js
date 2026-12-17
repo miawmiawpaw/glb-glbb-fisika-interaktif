@@ -1,6 +1,8 @@
 // Format angka Indonesia (koma desimal). fmt: maks d desimal; fixed: tepat d desimal ("12,00").
-export const fmt = (n, d = 2) => (Object.is(n, -0) ? 0 : n).toLocaleString('id-ID', { maximumFractionDigits: d })
-export const fixed = (n, d = 2) => (Object.is(n, -0) ? 0 : n).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d })
+// Nilai yang membulat ke nol ditampilkan tanpa minus ("0,00", bukan "-0,00").
+const zero = (n, d) => (Math.abs(n) < 0.5 / 10 ** d ? 0 : n)
+export const fmt = (n, d = 2) => zero(n, d).toLocaleString('id-ID', { maximumFractionDigits: d })
+export const fixed = (n, d = 2) => zero(n, d).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d })
 // Bilangan negatif di substitusi diberi kurung: (−2)
 export const term = (n) => (n < 0 ? `(${fmt(n)})` : fmt(n))
 

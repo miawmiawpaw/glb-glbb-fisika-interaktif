@@ -2,7 +2,7 @@
 function stopTime({ v0, a }, t) {
   if (a === 0) return null
   const ts = -v0 / a
-  return ts > 0 && ts < t ? ts : null
+  return ts > 0 && ts < t - 1e-9 ? ts : null // toleransi: -0,3 / -0,1 = 2,9999999999999996
 }
 
 export function glbbStateAt({ x0, v0, a, brake = false }, t) {
