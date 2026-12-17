@@ -17,6 +17,9 @@ describe('computeGlb', () => {
   it('km/jam dikonversi', () => {
     expect(computeGlb(f({ v: '36', t: '2' }), 'posisi', 'km/jam').run.v).toBeCloseTo(10)
   })
+  it('km/jam: substitusi memakai v 4 desimal', () => {
+    expect(computeGlb(f({ v: '10', t: '24' }), 'posisi', 'km/jam').run.steps[2].lines[0]).toBe('s = 2,7778 m/s · 24 s')
+  })
   it('t = 0 ditolak', () => {
     expect(computeGlb(f({ v: '1', t: '0' }), 'posisi', 'm/s').errors.t).toBe('Waktu harus lebih dari 0.')
   })

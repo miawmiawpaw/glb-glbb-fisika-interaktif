@@ -35,6 +35,16 @@ afterAll(async () => {
   await query("DELETE FROM users WHERE email='g2@bank.test'");
 });
 
+describe('kunci numerik kecil', () => {
+  it('koma desimal diubah titik, tidak jadi notasi ilmiah', async () => {
+    const r = await api('post', '/teacher/questions', guru, num({ answerKey: '0,0000001' }));
+    expect(r.status).toBe(201);
+    created.q.push(r.body.id);
+    const [row] = await query('SELECT answer_key FROM questions WHERE id=?', [r.body.id]);
+    expect(row.answer_key).toBe('0.0000001');
+  });
+});
+
 describe('otorisasi', () => {
   it('siswa 403, tamu 401', async () => {
     expect((await api('get', '/teacher/questions', siswa)).status).toBe(403);

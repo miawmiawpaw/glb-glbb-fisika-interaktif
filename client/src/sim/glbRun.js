@@ -40,9 +40,11 @@ export function computeGlb(text, mode, unit) {
 
   const vKnown = unit === 'km/jam' ? `v = ${fmt(parseDecimal(text.v))} km/jam = ${fmt(v)} m/s` : `v = ${fmt(v)} m/s`
   const known = { s: `s = ${fmt(s)} m`, v: vKnown, t: `t = ${fmt(t)} s` }
+  // km/jam: v dikonversi ke m/s, 2 desimal membuat substitusi tidak mengalikan ke hasil yang tampil.
+  const vTerm = unit === 'km/jam' ? (v < 0 ? `(${fmt(v, 4)})` : fmt(v, 4)) : term(v)
   const how = {
-    posisi: ['s = v · t', `s = ${term(v)} m/s · ${fmt(t)} s`],
-    s: ['s = v · t', `s = ${term(v)} m/s · ${fmt(t)} s`],
+    posisi: ['s = v · t', `s = ${vTerm} m/s · ${fmt(t)} s`],
+    s: ['s = v · t', `s = ${vTerm} m/s · ${fmt(t)} s`],
     v: ['v = s / t', `v = ${term(s)} m / ${fmt(t)} s`],
     t: ['t = s / v', `t = ${term(s)} m / ${term(v)} m/s`],
   }[unknown ?? 'posisi']

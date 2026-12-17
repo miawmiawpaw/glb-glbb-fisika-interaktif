@@ -45,7 +45,7 @@ async function validQuestion(b) {
   } else if (b.type === 'numeric' && key) {
     const n = parseDecimal(key);
     if (!Number.isFinite(n)) f.answerKey = 'Kunci jawaban harus berupa angka (boleh memakai koma).';
-    else answerKey = String(n);
+    else answerKey = String(key).trim().replace(',', '.');
   }
   if (Object.keys(f).length) throw fail(f);
   return { topicId: Number(b.topicId), type: b.type, prompt, options: options && JSON.stringify(options), answerKey, tol, explanation: str(b.explanation) };
