@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/auth.js';
 import quizRoutes from './routes/quiz.js';
 import contentRoutes from './routes/content.js';
+import teacherRoutes from './routes/teacher.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 const app = express();
@@ -16,6 +17,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api', quizRoutes);
 app.use('/api', contentRoutes);
+app.use('/api', teacherRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
