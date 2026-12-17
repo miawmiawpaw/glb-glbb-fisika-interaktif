@@ -1,4 +1,4 @@
-import { glbb, glbbStateAt, parseDecimal, validateGLBB } from '@glb/physics'
+import { glbb, glbbSpeedSquared, glbbStateAt, parseDecimal, validateGLBB } from '@glb/physics'
 import { fixed, fmt, term } from './format.js'
 
 const BRAKE_ERROR = 'Mode pengereman butuh percepatan berlawanan arah dengan kecepatan awal.'
@@ -23,7 +23,7 @@ export function computeGlbb(text, brake) {
       stateAt: (q) => glbbStateAt({ x0, v0, a, brake }, q),
       steps: [
         { title: 'Diketahui', lines: [`x₀ = ${fmt(x0)} m`, `v₀ = ${fmt(v0)} m/s`, `a = ${fmt(a)} m/s²`, `t = ${fmt(t)} s`] },
-        { title: 'Rumus', lines: ['v = v₀ + a · t', 'x = x₀ + v₀ · t + ½ · a · t²', 's = x − x₀'] },
+        { title: 'Rumus', lines: ['v = v₀ + a · t', 'x = x₀ + v₀ · t + ½ · a · t²', 's = x − x₀', 'v² = v₀² + 2 · a · s'] },
         ...(r.tStop === null ? [] : [{
           title: 'Titik berhenti',
           lines: [
@@ -43,7 +43,7 @@ export function computeGlbb(text, brake) {
         },
         {
           title: 'Hasil',
-          lines: [`v = ${fixed(r.v)} m/s`, `x = ${fixed(r.x)} m`, `s = ${fixed(r.s)} m`, `jarak tempuh = ${fixed(r.distance)} m`, `v rata-rata = s / t = ${fixed(r.vAvg)} m/s`],
+          lines: [`v = ${fixed(r.v)} m/s`, `x = ${fixed(r.x)} m`, `s = ${fixed(r.s)} m`, `jarak tempuh = ${fixed(r.distance)} m`, `v rata-rata = s / t = ${fixed(r.vAvg)} m/s`, `v² = v₀² + 2 · a · s = ${fixed(glbbSpeedSquared({ v0, a, s: r.s }))} m²/s²`],
         },
       ],
     },

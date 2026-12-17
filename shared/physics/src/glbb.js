@@ -21,3 +21,6 @@ export function glbb({ x0, v0, a, t, brake = false }) {
   const distance = tStop !== null && !brake ? Math.abs(xStop - x0) + Math.abs(x - xStop) : Math.abs(s)
   return { v, x, s, distance, vAvg: t > 0 ? s / t : 0, tStop, xStop }
 }
+
+/** Kecepatan kuadrat tanpa waktu: v² = v₀² + 2·a·s (s = perpindahan). */
+export const glbbSpeedSquared = ({ v0, a, s }) => v0 * v0 + 2 * a * s

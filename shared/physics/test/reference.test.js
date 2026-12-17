@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { glb, glbb, parabola, validateGLB, validateParabola } from '../src/index.js'
+import { glb, glbb, glbbSpeedSquared, parabola, validateGLB, validateGLBB, validateParabola } from '../src/index.js'
 
 describe('data uji SRS 6.2', () => {
   it('GLB', () => {
@@ -11,6 +11,13 @@ describe('data uji SRS 6.2', () => {
     r = glbb({ x0: 0, v0: 0, a: 9.8, t: 1 }); expect(r.v).toBeCloseTo(9.8, 2); expect(r.s).toBeCloseTo(4.9, 2)
     r = glbb({ x0: 0, v0: 20, a: -4, t: 5 }); expect(r.v).toBeCloseTo(0, 2); expect(r.s).toBeCloseTo(50, 2)
     r = glbb({ x0: 0, v0: 20, a: -5, t: 6 }); expect(r.v).toBeCloseTo(-10, 2); expect(r.s).toBeCloseTo(30, 2); expect(r.distance).toBeCloseTo(50, 2)
+  })
+  it('GLBB: v² = v₀² + 2·a·s cocok dengan v dari tabel acuan', () => {
+    for (const [v0, a, t] of [[0, 2.5, 4], [0, 9.8, 1], [20, -4, 5], [20, -5, 6]]) {
+      const r = glbb({ x0: 0, v0, a, t })
+      expect(glbbSpeedSquared({ v0, a, s: r.s })).toBeCloseTo(r.v * r.v, 6)
+    }
+    expect(glbbSpeedSquared({ v0: 0, a: 2.5, s: 20 })).toBe(100)
   })
   it('parabola', () => {
     let p = parabola({ v0: 20, thetaDeg: 30, h0: 0 }); expect(p.T).toBeCloseTo(2.04, 2); expect(p.hMax).toBeCloseTo(5.10, 2); expect(p.R).toBeCloseTo(35.35, 2)
