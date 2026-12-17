@@ -7,7 +7,7 @@ const { default: app } = await import('../src/app.js');
 const { migrate } = await import('../src/migrate.js');
 const { query } = await import('../src/db.js');
 
-let guru, guru2, siswa, siswaId, s2Id, cls;
+let guru, guru2, admin, siswa, siswaId, s2Id, cls;
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
 const mk = (id, role) => jwt.sign({ sub: id, role, name: 'x' }, process.env.JWT_SECRET, { expiresIn: '1h' });
 const bin = (res, cb) => { const c = []; res.on('data', (d) => c.push(d)); res.on('end', () => cb(null, Buffer.concat(c))); };
@@ -25,6 +25,7 @@ beforeAll(async () => {
   const u = await query('SELECT id, email FROM users');
   const id = (e) => u.find((x) => x.email === e).id;
   guru = mk(id('guru@glb.test'), 'guru');
+  admin = mk(id('admin@glb.test'), 'admin');
   siswaId = id('siswa@glb.test');
   siswa = mk(siswaId, 'siswa');
   s2Id = (await query("INSERT INTO users (name,email,password_hash,role,is_verified) VALUES ('Dua','dua@x.test','x','siswa',1)")).insertId;
@@ -72,6 +73,12 @@ describe('rekap', () => {
     expect(r.body.error).toBe('Hanya guru pemilik kelas yang dapat melihat rekap ini.');
     expect((await recap(siswa)).status).toBe(403);
     expect((await request(app).get(`/api/classes/${cls.id}/recap.xlsx`).set(auth(guru2))).status).toBe(403);
+  });
+  it('admin juga 403 untuk rekap dan Excel (hanya guru pemilik)', async () => {
+    const r = await recap(admin);
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe('Hanya guru pemilik kelas yang dapat melihat rekap ini.');
+    expect((await request(app).get(`/api/classes/${cls.id}/recap.xlsx`).set(auth(admin))).status).toBe(403);
   });
   it('agregasi nilai tertinggi, ringkasan, mostMissed top 3', async () => {
     await query('DELETE FROM attempts');

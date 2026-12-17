@@ -17,10 +17,10 @@ const validName = (n) => typeof n === 'string' && n.trim().length >= 2 && n.trim
 
 const NO_ACCESS = 'Kamu tidak punya akses ke kelas ini.';
 
-async function ownedClass(req, denied = NO_ACCESS) {
+async function ownedClass(req, denied = NO_ACCESS, ownerOnly = false) {
   const [c] = await query('SELECT * FROM classes WHERE id=?', [Number(req.params.id) || 0]);
   if (!c) throw new HttpError(404, 'Kelas tidak ditemukan.');
-  if (req.user.role !== 'admin' && c.teacher_id !== req.user.id) throw new HttpError(403, denied);
+  if ((ownerOnly || req.user.role !== 'admin') && c.teacher_id !== req.user.id) throw new HttpError(403, denied);
   return c;
 }
 
@@ -128,10 +128,10 @@ async function buildRecap(c) {
 
 const RECAP_DENIED = 'Hanya guru pemilik kelas yang dapat melihat rekap ini.';
 
-router.get('/classes/:id/recap', guruOnly, wrap(async (req, res) => res.json(await buildRecap(await ownedClass(req, RECAP_DENIED)))));
+router.get('/classes/:id/recap', guruOnly, wrap(async (req, res) => res.json(await buildRecap(await ownedClass(req, RECAP_DENIED, true)))));
 
 router.get('/classes/:id/recap.xlsx', guruOnly, wrap(async (req, res) => {
-  const c = await ownedClass(req, RECAP_DENIED);
+  const c = await ownedClass(req, RECAP_DENIED, true);
   const r = await buildRecap(c);
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Rekap');
