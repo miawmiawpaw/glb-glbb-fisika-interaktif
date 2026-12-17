@@ -70,6 +70,20 @@ const rise = (i) => ({
   style: { transitionDelay: `${i * 120}ms` },
 })
 
+// Dekorasi hero: lintasan parabola dengan jejak benda, buatan sendiri.
+function Lintasan() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/5 w-full md:h-[30%]">
+      <path d="M40 310Q600 -30 1090 190" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" />
+      {[[0.06, 7], [0.2, 10], [0.36, 13], [0.64, 17], [0.82, 21]].map(([u, r]) => (
+        <circle key={u} cx={(1 - u) ** 2 * 40 + 2 * u * (1 - u) * 600 + u * u * 1090} cy={(1 - u) ** 2 * 310 - 60 * u * (1 - u) + u * u * 190} r={r} fill="#fff" fillOpacity={0.08 + u * 0.18} />
+      ))}
+      <circle cx="1090" cy="190" r="56" fill="var(--orange)" fillOpacity=".18" />
+      <circle cx="1090" cy="190" r="28" fill="var(--orange)" />
+    </svg>
+  )
+}
+
 function steps(user) {
   return [
     [BookOpen, 'Baca materi', 'Konsep dan rumusnya, dijelasin pelan-pelan.', '/materi/glb', 'Buka materi'],
@@ -98,18 +112,19 @@ export default function Beranda() {
   const [ctaTo, ctaLabel] = cta[user?.role] ?? ['/daftar', 'Daftar']
 
   const hero = (
-    <div className={`flex flex-col items-center justify-center bg-primary px-2 py-10 text-center text-primary-foreground [box-shadow:0_0_0_100vmax_var(--primary)] [clip-path:inset(0_-100vmax)] ${pin ? 'absolute inset-x-0 top-0 z-10' : 'relative'}`}
+    <div className={`isolate flex flex-col items-center justify-center bg-primary-deep px-2 py-10 text-center text-primary-foreground [border-image:radial-gradient(90%_120%_at_50%_0%,var(--primary),var(--primary-deep)_78%)_fill_0//0_100vw] [clip-path:inset(0_-100vmax)] ${pin ? 'absolute inset-x-0 top-0 z-10' : 'relative'}`}
       style={{ [pin ? 'height' : 'minHeight']: `calc(${stage})` }}>
-      <h1 className="max-w-4xl text-[2.75rem]! leading-[1.05]! sm:text-6xl! lg:text-7xl!">
+      <Lintasan />
+      <h1 className="max-w-5xl text-[3.25rem]! leading-[0.98]! tracking-tight! sm:text-7xl! lg:text-[clamp(4.5rem,13dvh,7rem)]!">
         Geser angkanya, lihat geraknya.
       </h1>
       <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty md:text-xl">
         Lab Gerak itu tempat belajar fisika SMA: GLB, GLBB, dan gerak parabola.
         Baca materinya, mainin simulasinya, terus uji diri di kuis.
       </p>
-      <a href="#coba" className={`mt-10 inline-flex min-h-11 flex-col items-center gap-1 px-4 py-2 font-semibold focus-visible:ring-white/70 ${ring}`}>
+      <a href="#coba" className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-background px-7 py-2 font-semibold text-primary shadow-lg outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-white/70">
         {pin ? 'Scroll ke bawah' : 'Coba simulasinya'}
-        <ChevronDown aria-hidden="true" className="size-6 motion-safe:animate-bounce" />
+        <ChevronDown aria-hidden="true" className="size-5 motion-safe:animate-bounce" />
       </a>
     </div>
   )
@@ -146,16 +161,18 @@ export default function Beranda() {
 
       <Reveal instant={reduced} aria-labelledby="cara" className="py-16 md:py-24">
         <div {...rise(0)}>
-          <h2 id="cara" className="text-center text-primary">Cara belajarnya</h2>
+          <h2 id="cara" className="text-center text-4xl! text-primary md:text-6xl!">Cara belajarnya</h2>
         </div>
-        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+        <ol className="mt-10 grid gap-5 md:mt-14 md:grid-cols-3">
           {steps(user).map(([Icon, title, text, to, label], i) => (
             <li key={title} {...rise(i + 1)}>
-              <div className="flex h-full flex-col items-center border-t-2 border-primary pt-6 text-center">
-                <Icon aria-hidden="true" className="size-9 text-primary" strokeWidth={1.75} />
-                <h3 className="mt-4 text-primary">{i + 1}. {title}</h3>
+              <div className={`flex h-full flex-col items-start rounded-3xl p-7 lg:p-8 ${['bg-tint-blue', 'bg-tint-violet', 'bg-tint-amber'][i]}`}>
+                <span className="grid size-16 place-items-center rounded-full bg-background text-primary shadow-md shadow-primary/10">
+                  <Icon aria-hidden="true" className="size-8" strokeWidth={1.75} />
+                </span>
+                <h3 className="mt-6 text-2xl! text-primary">{i + 1}. {title}</h3>
                 <p className="mt-2 max-w-xs leading-relaxed text-muted-foreground">{text}</p>
-                <Link to={to} className={`mt-auto inline-flex min-h-11 items-center gap-1.5 px-3 pt-2 font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-ring/80 ${ring}`}>
+                <Link to={to} className={`-ml-3 mt-auto inline-flex min-h-11 items-center gap-1.5 px-3 pt-2 font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-ring/80 ${ring}`}>
                   {label} <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
               </div>
@@ -164,14 +181,16 @@ export default function Beranda() {
         </ol>
       </Reveal>
 
-      <Reveal instant={reduced} aria-labelledby="ajakan" className="bg-grid-mm mb-4 rounded-2xl border px-6 py-16 text-center md:py-24">
+      <Reveal instant={reduced} aria-labelledby="ajakan" className="relative isolate mb-4 overflow-hidden rounded-3xl bg-primary-deep px-6 py-20 text-center text-primary-foreground md:py-28">
+        {/* opasitas 25% di atas primary-deep: garis putih foto pun tetap AA untuk teks putih */}
+        <img src="/img/landing/lintasan-biru.webp" alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-25" />
         <div {...rise(0)}>
-          <h2 id="ajakan" className="mx-auto max-w-2xl text-3xl! text-primary md:text-5xl! md:leading-tight!">
+          <h2 id="ajakan" className="mx-auto max-w-3xl text-4xl! md:text-6xl! md:leading-[1.05]!">
             {user ? 'Lanjut lagi dari tempat kamu terakhir belajar.' : 'Bikin akun, biar progres belajarmu kesimpan.'}
           </h2>
         </div>
         <div {...rise(1)}>
-          <Button asChild size="lg" className="mt-8">
+          <Button asChild size="lg" className="mt-10 h-12 bg-background px-8 text-primary shadow-lg hover:bg-accent focus-visible:ring-white/70">
             <Link to={ctaTo}>{ctaLabel} <ArrowRight data-icon="inline-end" /></Link>
           </Button>
         </div>

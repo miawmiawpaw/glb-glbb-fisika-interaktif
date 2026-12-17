@@ -87,7 +87,7 @@ export default function HeroSim({ scrollT = null, fill = false, hint }) {
   }
 
   return (
-    <section aria-label="Coba simulasi gerak lurus" className={`bg-grid-mm flex min-w-0 flex-col gap-2 rounded-2xl border p-4 shadow-xl shadow-primary/5 sm:p-5 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4 ${fill ? 'h-full max-h-[36rem] min-h-0 w-full lg:max-h-[34rem]' : ''}`}>
+    <section aria-label="Coba simulasi gerak lurus" className={`bg-grid-mm flex min-w-0 flex-col gap-2 rounded-3xl border border-brand/25 p-4 shadow-2xl shadow-primary/15 sm:p-5 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4 ${fill ? 'h-full max-h-[36rem] min-h-0 w-full lg:max-h-[34rem]' : ''}`}>
       <div className="flex items-center justify-between gap-3 lg:col-start-2">
         <p aria-live="polite" className="text-primary">
           <strong className="font-heading text-xl font-bold">{glb ? 'GLB' : 'GLBB'}</strong>{' '}
@@ -136,7 +136,7 @@ export default function HeroSim({ scrollT = null, fill = false, hint }) {
 
       <dl className="grid grid-cols-3 gap-2 text-center lg:col-start-2">
         {[['t', t, 's'], ['x', now.x, 'm'], ['v', now.v, 'm/s']].map(([k, val, unit]) => (
-          <div key={k} className="min-w-0 rounded-lg bg-primary px-1 py-2 text-primary-foreground">
+          <div key={k} className="min-w-0 rounded-2xl bg-primary-deep px-1 py-2 text-primary-foreground">
             <dt className="sr-only">{k}</dt>
             <dd className="font-mono text-sm tabular-nums sm:text-base">
               <span aria-hidden="true">{k} </span>{fixed(val, 1)} {unit}

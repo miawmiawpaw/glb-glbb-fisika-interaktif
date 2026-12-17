@@ -3,7 +3,6 @@ import { AlertCircle } from 'lucide-react'
 import { ApiError } from '@/api.js'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -15,17 +14,21 @@ export function errorText(e) {
 
 export function AuthShell({ title, desc, children, footer }) {
   return (
-    <section className="bg-grid-mm rounded-2xl border px-4 py-10 sm:py-14">
-      <Card className="mx-auto w-full max-w-md [--card-spacing:--spacing(6)]">
-        <CardContent className="space-y-6">
+    <section className="mx-auto grid w-full max-w-md overflow-hidden rounded-3xl border bg-card shadow-xl shadow-primary/10 lg:max-w-5xl lg:grid-cols-2">
+      <div className="relative isolate flex min-h-40 items-end bg-primary-deep p-6 sm:min-h-48 lg:min-h-[36rem] lg:p-10">
+        <img src="/img/landing/pelari.webp" alt="" className="absolute inset-0 -z-20 size-full object-cover object-[50%_40%]" />
+        {/* gelap penuh di area teks agar putih tetap AA */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-primary-deep from-25% via-primary-deep/75 via-55% to-primary-deep/10" />
+        <p className="font-heading text-2xl font-bold leading-tight text-balance text-primary-foreground lg:text-4xl">Selangkah demi selangkah, gerak jadi masuk akal.</p>
+      </div>
+      <div className="flex min-w-0 flex-col justify-center space-y-6 px-6 py-8 sm:px-10 lg:py-12">
           <div>
             <h1 className="text-primary">{title}</h1>
             {desc && <p className="mt-2 text-muted-foreground">{desc}</p>}
           </div>
           {children}
           {footer && <p className="text-center text-muted-foreground">{footer}</p>}
-        </CardContent>
-      </Card>
+      </div>
     </section>
   )
 }
