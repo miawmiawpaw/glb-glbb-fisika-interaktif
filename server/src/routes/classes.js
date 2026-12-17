@@ -5,6 +5,7 @@ import { query } from '../db.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
 import { logActivity } from '../log.js';
+import { grade, expiredSql } from './quiz.js';
 
 const router = Router();
 const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
@@ -14,10 +15,12 @@ const newCode = () => Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABE
 const NAME_ERR = 'Nama kelas harus 2 sampai 100 karakter.';
 const validName = (n) => typeof n === 'string' && n.trim().length >= 2 && n.trim().length <= 100;
 
-async function ownedClass(req) {
+const NO_ACCESS = 'Kamu tidak punya akses ke kelas ini.';
+
+async function ownedClass(req, denied = NO_ACCESS) {
   const [c] = await query('SELECT * FROM classes WHERE id=?', [Number(req.params.id) || 0]);
   if (!c) throw new HttpError(404, 'Kelas tidak ditemukan.');
-  if (req.user.role !== 'admin' && c.teacher_id !== req.user.id) throw new HttpError(403, 'Hanya guru pemilik kelas yang dapat melihat rekap ini.');
+  if (req.user.role !== 'admin' && c.teacher_id !== req.user.id) throw new HttpError(403, denied);
   return c;
 }
 
@@ -48,13 +51,16 @@ router.patch('/classes/:id', guruOnly, wrap(async (req, res) => {
   const c = await ownedClass(req);
   const { name, isActive } = req.body ?? {};
   if (name !== undefined && !validName(name)) throw new HttpError(400, NAME_ERR, { name: NAME_ERR });
+  if (isActive !== undefined && typeof isActive !== 'boolean') throw new HttpError(400, 'isActive harus true/false.');
   await query('UPDATE classes SET name=?, is_active=? WHERE id=?', [name === undefined ? c.name : name.trim(), isActive === undefined ? c.is_active : isActive ? 1 : 0, c.id]);
   res.json({ ok: true });
 }));
 
 router.delete('/classes/:id', guruOnly, wrap(async (req, res) => {
   const c = await ownedClass(req);
-  await query('DELETE FROM classes WHERE id=?', [c.id]);
+  // quizzes.class_id ON DELETE SET NULL would make the class's private quizzes public.
+  const r = await query('DELETE FROM classes WHERE id=? AND NOT EXISTS (SELECT 1 FROM quizzes WHERE class_id=?)', [c.id, c.id]);
+  if (!r.affectedRows) throw new HttpError(409, 'Kelas ini masih punya kuis. Hapus atau pindahkan kuisnya dulu.');
   await logActivity(req.user.id, 'content_delete', `class:${c.id}`);
   res.status(204).end();
 }));
@@ -74,8 +80,11 @@ router.get('/me/classes', requireAuth, requireRole('siswa'), wrap(async (req, re
   res.json(rows);
 }));
 
-// Catatan: attempt kedaluwarsa yang belum dinilai tidak dihitung (grade() di quiz.js tidak diekspor).
 async function buildRecap(c) {
+  const expired = await query(
+    `SELECT a.id FROM attempts a JOIN class_members m ON m.user_id=a.user_id AND m.class_id=? JOIN quizzes q ON q.id=a.quiz_id
+     WHERE (q.class_id=? OR q.class_id IS NULL) AND a.submitted_at IS NULL AND ${expiredSql('a')}`, [c.id, c.id]);
+  for (const e of expired) await grade(e.id);
   const quizzes = await query(
     `SELECT q.id, q.title, q.pass_score, t.slug AS topicSlug FROM quizzes q JOIN topics t ON t.id=q.topic_id
      WHERE q.class_id=? OR q.class_id IS NULL ORDER BY q.id`, [c.id]);
@@ -117,10 +126,12 @@ async function buildRecap(c) {
   };
 }
 
-router.get('/classes/:id/recap', guruOnly, wrap(async (req, res) => res.json(await buildRecap(await ownedClass(req)))));
+const RECAP_DENIED = 'Hanya guru pemilik kelas yang dapat melihat rekap ini.';
+
+router.get('/classes/:id/recap', guruOnly, wrap(async (req, res) => res.json(await buildRecap(await ownedClass(req, RECAP_DENIED)))));
 
 router.get('/classes/:id/recap.xlsx', guruOnly, wrap(async (req, res) => {
-  const c = await ownedClass(req);
+  const c = await ownedClass(req, RECAP_DENIED);
   const r = await buildRecap(c);
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Rekap');

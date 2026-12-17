@@ -102,6 +102,47 @@ describe('rekap', () => {
     expect(wb.getWorksheet('Rekap').actualRowCount).toBe(3);
     expect(wb.getWorksheet('Ringkasan')).toBeTruthy();
   });
+  it('PATCH: non-pemilik 403, isActive wajib boolean', async () => {
+    const p = (t, body) => request(app).patch(`/api/classes/${cls.id}`).set(auth(t)).send(body);
+    const r = await p(guru2, { name: 'Curian' });
+    expect(r.status).toBe(403);
+    expect(r.body.error).toBe('Kamu tidak punya akses ke kelas ini.');
+    for (const isActive of ['false', 0, null]) {
+      const b = await p(guru, { isActive });
+      expect(b.status).toBe(400);
+      expect(b.body.error).toBe('isActive harus true/false.');
+    }
+  });
+  it('attempt kedaluwarsa dinilai saat rekap & xlsx dibuka', async () => {
+    const quizId = (await query("INSERT INTO quizzes (topic_id, title, time_limit_sec, class_id, created_by) SELECT topic_id, 'Kuis kelas', 600, ?, created_by FROM quizzes WHERE id=1", [cls.id])).insertId;
+    await query('INSERT INTO quiz_questions (quiz_id, question_id, sort) SELECT ?, question_id, sort FROM quiz_questions WHERE quiz_id=1', [quizId]);
+    const expireOne = async (t) => {
+      const s = await request(app).post(`/api/quizzes/${quizId}/attempts`).set(auth(t));
+      expect(s.status).toBe(201);
+      const rows = await query('SELECT question_id, question_snapshot FROM attempt_answers WHERE attempt_id=?', [s.body.id]);
+      const answers = Object.fromEntries(rows.map((x) => [x.question_id, String(JSON.parse(x.question_snapshot).answer_key)]));
+      expect((await request(app).put(`/api/attempts/${s.body.id}/answers`).set(auth(t)).send({ answers })).status).toBe(200);
+      await query('UPDATE attempts SET deadline_at = NOW() - INTERVAL 1 MINUTE WHERE id=?', [s.body.id]);
+    };
+    await expireOne(siswa);
+    const r = await recap(guru);
+    expect(r.status).toBe(200);
+    expect(r.body.students.find((x) => x.id === siswaId).scores[quizId]).toBe(100);
+    await expireOne(mk(s2Id, 'siswa'));
+    const x = await request(app).get(`/api/classes/${cls.id}/recap.xlsx`).set(auth(guru)).buffer().parse(bin);
+    expect(x.status).toBe(200);
+    const [a] = await query('SELECT score FROM attempts WHERE quiz_id=? AND user_id=?', [quizId, s2Id]);
+    expect(Number(a.score)).toBe(100);
+  });
+  it('kelas yang masih punya kuis tidak bisa dihapus', async () => {
+    const r = await request(app).delete(`/api/classes/${cls.id}`).set(auth(guru));
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe('Kelas ini masih punya kuis. Hapus atau pindahkan kuisnya dulu.');
+    expect(await query('SELECT id FROM classes WHERE id=?', [cls.id])).toHaveLength(1);
+    expect(await query('SELECT id FROM quizzes WHERE class_id=?', [cls.id])).toHaveLength(1);
+    await query('DELETE FROM attempts');
+    await query('DELETE FROM quizzes WHERE class_id=?', [cls.id]);
+  });
   it('hapus kelas oleh pemilik', async () => {
     expect((await request(app).delete(`/api/classes/${cls.id}`).set(auth(guru2))).status).toBe(403);
     expect((await request(app).delete(`/api/classes/${cls.id}`).set(auth(guru))).status).toBe(204);

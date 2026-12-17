@@ -7,6 +7,7 @@ import { gradeAnswer, scoreAttempt } from '../quiz/grade.js';
 const router = Router();
 const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
 const GRACE_SEC = 5;
+export const expiredSql = (t) => `${t}.deadline_at < NOW() - INTERVAL ${GRACE_SEC} SECOND`;
 const NO_ACCESS = 'Anda tidak punya akses ke percobaan ini.';
 const siswaOnly = [requireAuth, requireRole('siswa')];
 
@@ -20,7 +21,7 @@ const shuffled = (a) => {
 };
 
 // Menilai attempt secara atomik: submitted_at, score, dan is_correct dalam satu transaksi.
-async function grade(attemptId) {
+export async function grade(attemptId) {
   const conn = await db.pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -41,7 +42,7 @@ async function grade(attemptId) {
 }
 
 const loadAttempt = async (id) =>
-  (await query(`SELECT a.*, q.title, q.pass_score, NOW() AS now_db, (a.deadline_at < NOW() - INTERVAL ${GRACE_SEC} SECOND) AS expired
+  (await query(`SELECT a.*, q.title, q.pass_score, NOW() AS now_db, (${expiredSql('a')}) AS expired
                 FROM attempts a JOIN quizzes q ON q.id=a.quiz_id WHERE a.id=?`, [id]))[0];
 
 // Mengembalikan true bila attempt baru saja dinilai karena waktu habis.
@@ -87,7 +88,7 @@ async function view(a) {
 
 router.get('/quizzes', ...siswaOnly, wrap(async (req, res) => {
   const topic = typeof req.query.topic === 'string' ? req.query.topic : null;
-  const expired = await query(`SELECT id FROM attempts WHERE user_id=? AND submitted_at IS NULL AND deadline_at < NOW() - INTERVAL ${GRACE_SEC} SECOND`, [req.user.id]);
+  const expired = await query(`SELECT id FROM attempts WHERE user_id=? AND submitted_at IS NULL AND ${expiredSql('attempts')}`, [req.user.id]);
   for (const e of expired) await grade(e.id);
   const rows = await query(
     `SELECT q.id, q.title, t.slug AS topic, q.time_limit_sec, q.max_attempts, q.pass_score,
