@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Lightbulb, MonitorPlay, Target } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, MonitorPlay, Target } from 'lucide-react'
 import { api } from '@/api.js'
 import { useAuth } from '@/auth/AuthContext.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import EmptyState from '@/components/EmptyState.jsx'
 import MotionDemo from '@/content/MotionDemo.jsx'
 import { Status, TopicNav, h1, simUrl, useApi } from '@/content/shared.jsx'
 
@@ -85,7 +86,7 @@ export default function Materi() {
           {list.length > 1 && (
             <nav aria-label="Daftar materi" className="space-y-2">
               {list.map((m) => (
-                <Link key={m.id} to={`?m=${m.id}`} aria-current={m.id === id ? 'page' : undefined} className="flex min-h-11 items-center rounded-lg border px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/80 aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-primary">
+                <Link key={m.id} to={`?m=${m.id}`} aria-current={m.id === id ? 'page' : undefined} className="hover-lift flex min-h-11 items-center rounded-lg border px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/80 aria-[current=page]:bg-secondary aria-[current=page]:font-semibold aria-[current=page]:text-primary">
                   {m.title}
                 </Link>
               ))}
@@ -110,7 +111,7 @@ export default function Materi() {
 
         <div className="min-w-0 space-y-6">
           {!list.length ? (
-            <p className="text-sm text-muted-foreground">Belum ada materi untuk topik ini.</p>
+            <EmptyState icon={BookOpen} title="Belum ada materi untuk topik ini" action={{ label: 'Kembali ke beranda', to: '/' }} />
           ) : !material.data || !ready ? (
             <Status error={material.error} />
           ) : section ? (
@@ -136,7 +137,7 @@ export default function Materi() {
               </div>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Materi ini belum memiliki isi.</p>
+            <EmptyState icon={BookOpen} title="Materi ini belum memiliki isi" action={{ label: 'Kembali ke beranda', to: '/' }} />
           )}
           <div className="flex flex-col gap-2 border-t pt-6 sm:flex-row">
             <Button asChild variant="outline">

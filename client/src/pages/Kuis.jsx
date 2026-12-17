@@ -5,6 +5,9 @@ import { api } from '@/api.js'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
+import EmptyState from '@/components/EmptyState.jsx'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Loading } from '@/content/shared.jsx'
 import LoadError from '@/quiz/LoadError.jsx'
 import { num, topicLabel } from '@/quiz/format.js'
 
@@ -43,8 +46,13 @@ export default function Kuis() {
         </p>
       </div>
       {startError && <Alert variant="destructive" role="alert"><AlertDescription>{startError}</AlertDescription></Alert>}
-      {!quizzes && <p role="status" className="text-muted-foreground">Memuat kuis…</p>}
-      {quizzes?.length === 0 && <p className="text-muted-foreground">Belum ada kuis yang tersedia.</p>}
+      {!quizzes && (
+        <Loading label="Memuat kuis…" className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+        </Loading>
+      )}
+      {quizzes?.length === 0 && <EmptyState icon={ListChecks} title="Belum ada kuis yang tersedia" action={{ label: 'Buka materi', to: '/materi/glb' }} />}
       <ul className="grid gap-4 md:grid-cols-2">
         {quizzes?.map((q) => {
           const info = [

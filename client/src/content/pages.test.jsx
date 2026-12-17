@@ -64,6 +64,20 @@ it('contoh: penyelesaian tersembunyi sampai diklik; query simulasi terisi', asyn
   expect(screen.getByRole('link', { name: /Coba di Simulasi/ }).getAttribute('href')).toBe('/simulasi/glb?x0=0&v=0.5&t=24')
 })
 
+it('contoh: skeleton diumumkan saat memuat, lalu empty state dengan tombol ke materi', async () => {
+  let finish
+  vi.stubGlobal('fetch', vi.fn(() => new Promise((r) => { finish = r })))
+  render(
+    <MemoryRouter initialEntries={['/contoh/glb']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Routes><Route path="/contoh/:slug" element={<Contoh />} /></Routes>
+    </MemoryRouter>,
+  )
+  expect(screen.getByRole('status').textContent).toBe('Memuat…')
+  finish({ ok: true, status: 200, json: async () => [] })
+  await screen.findByText('Belum ada contoh soal untuk topik ini')
+  expect(screen.getAllByRole('link', { name: 'Kembali ke materi' })).toHaveLength(1)
+})
+
 it('materi: siswa membuka bagian terakhir (di-clamp) dan progres disimpan', async () => {
   localStorage.setItem('token', 't')
   localStorage.setItem('user', JSON.stringify({ role: 'siswa' }))

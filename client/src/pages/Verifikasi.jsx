@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '@/api.js'
 import { AuthShell, errorText } from '@/auth/AuthShell.jsx'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export default function Verifikasi() {
   const token = useSearchParams()[0].get('token')
@@ -21,7 +22,7 @@ export default function Verifikasi() {
   return (
     <AuthShell title="Verifikasi akun">
       <div role="status" aria-live="polite" className="space-y-4">
-        {state.status === 'loading' && <p className="text-muted-foreground">Sebentar, lagi ngecek tautanmu…</p>}
+        {state.status === 'loading' && <><span className="sr-only">Sebentar, lagi ngecek tautanmu…</span><Skeleton className="h-6 w-3/4" /><Skeleton className="h-11 w-full" /></>}
         {state.status === 'ok' && <p className="text-success">Akunmu sudah aktif. Sekarang kamu bisa masuk.</p>}
         {state.status === 'error' && <p className="text-destructive">{state.message}</p>}
       </div>

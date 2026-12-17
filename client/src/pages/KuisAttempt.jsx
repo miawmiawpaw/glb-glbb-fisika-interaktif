@@ -4,6 +4,7 @@ import { api } from '@/api.js'
 import { RequireRole, useAuth } from '@/auth/AuthContext.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Loading } from '@/content/shared.jsx'
 import Attempt from '@/quiz/Attempt.jsx'
 import Result from '@/quiz/Result.jsx'
 import LoadError from '@/quiz/LoadError.jsx'
@@ -42,7 +43,7 @@ function Loaded({ id }) {
   }, [unsent, id])
 
   if (error) return <LoadError message={error.message} onRetry={load} />
-  if (!data) return <p role="status" className="text-muted-foreground">Memuat kuis…</p>
+  if (!data) return <Loading label="Memuat kuis…" />
   return data.submittedAt ? <Result data={data} unsent={unsent} /> : <Attempt data={data} onDone={setData} />
 }
 

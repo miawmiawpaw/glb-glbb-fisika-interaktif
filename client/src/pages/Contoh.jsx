@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { BookOpen, ChevronDown, Info, MonitorPlay } from 'lucide-react'
+import { BookOpen, ChevronDown, Info, Lightbulb, MonitorPlay } from 'lucide-react'
+import EmptyState from '@/components/EmptyState.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Status, TopicNav, h1, simUrl, useApi } from '@/content/shared.jsx'
@@ -79,10 +80,12 @@ export default function Contoh() {
       <TopicNav base="contoh" current={slug} />
       {!data ? <Status error={error} /> : data.length
         ? data.map((ex) => <Example key={ex.id} ex={ex} />)
-        : <p className="text-sm text-muted-foreground">Belum ada contoh soal untuk topik ini.</p>}
-      <Button asChild variant="outline">
-        <Link to={`/materi/${slug}`}><BookOpen data-icon="inline-start" /> Kembali ke materi</Link>
-      </Button>
+        : <EmptyState icon={Lightbulb} title="Belum ada contoh soal untuk topik ini" action={{ label: 'Kembali ke materi', to: `/materi/${slug}` }} />}
+      {data?.length !== 0 && (
+        <Button asChild variant="outline">
+          <Link to={`/materi/${slug}`}><BookOpen data-icon="inline-start" /> Kembali ke materi</Link>
+        </Button>
+      )}
     </div>
   )
 }

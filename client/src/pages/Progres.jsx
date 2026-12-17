@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { BookCheck, CheckCircle2, ClipboardList, Trophy, XCircle } from 'lucide-react'
+import { BookCheck, BookOpen, CheckCircle2, ClipboardList, Trophy, Users, XCircle } from 'lucide-react'
 import { api } from '@/api.js'
+import CountUp from '@/components/CountUp.jsx'
+import EmptyState from '@/components/EmptyState.jsx'
 import StatCard from '@/components/StatCard'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Loading } from '@/content/shared.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -11,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import LoadError from '@/quiz/LoadError.jsx'
 import { dateTime, num, topicLabel } from '@/quiz/format.js'
 
+const whole = (n) => num(Math.round(n))
 const link = 'inline-flex min-h-11 items-center rounded font-semibold text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/80'
 
 function Kelas() {
@@ -44,7 +49,8 @@ function Kelas() {
     <Card>
       <CardHeader><h2 className="text-primary">Kelas saya</h2></CardHeader>
       <CardContent className="space-y-5">
-        {classes?.length === 0 && <p className="text-sm text-muted-foreground">Kamu belum bergabung di kelas mana pun.</p>}
+        {!classes && !error && <Loading label="Memuat kelas…"><Skeleton className="h-16 w-full" /></Loading>}
+        {classes?.length === 0 && <EmptyState icon={Users} title="Kamu belum bergabung di kelas mana pun" className="px-4 py-6" action={{ label: 'Masukkan kode kelas', onClick: () => document.getElementById('kode-kelas')?.focus() }} />}
         {classes?.length > 0 && (
           <ul className="space-y-2">
             {classes.map((c) => (
@@ -90,7 +96,15 @@ export default function Progres() {
   // Login siswa mendarat di sini; bila sesi putus di tengah kuis, kembali ke kuisnya.
   if (resume && /^\d+$/.test(resume)) return <Navigate to={`/kuis/${resume}`} replace />
   if (error) return <LoadError message={error.message} onRetry={load} />
-  if (!data) return <p role="status" className="text-muted-foreground">Memuat progres…</p>
+  if (!data) return (
+    <Loading label="Memuat progres…" className="space-y-6">
+      <Skeleton className="h-10 w-56" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[0, 1, 2].map((n) => <Skeleton key={n} className="h-28 rounded-xl" />)}
+      </div>
+      <Skeleton className="h-64 rounded-xl" />
+    </Loading>
+  )
 
   const { materials, history } = data
   const completed = materials.filter((m) => m.completedAt).length
@@ -101,9 +115,9 @@ export default function Progres() {
         <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">Materi yang sudah kamu pelajari dan riwayat nilai kuismu.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard icon={BookCheck} label="Materi selesai" value={completed} hint={`dari ${materials.length} materi yang pernah dibuka`} />
-        <StatCard icon={ClipboardList} label="Kuis dikerjakan" value={history.length} hint="percobaan yang sudah dinilai" />
-        <StatCard icon={Trophy} label="Nilai tertinggi" value={history.length ? num(Math.max(...history.map((h) => h.score))) : '–'} hint={history.length ? 'dari semua percobaan' : 'belum ada nilai'} />
+        <StatCard icon={BookCheck} label="Materi selesai" value={<CountUp value={completed} format={whole} />} hint={`dari ${materials.length} materi yang pernah dibuka`} />
+        <StatCard icon={ClipboardList} label="Kuis dikerjakan" value={<CountUp value={history.length} format={whole} />} hint="percobaan yang sudah dinilai" />
+        <StatCard icon={Trophy} label="Nilai tertinggi" value={history.length ? <CountUp value={Math.max(...history.map((h) => h.score))} /> : '–'} hint={history.length ? 'dari semua percobaan' : 'belum ada nilai'} />
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
@@ -111,7 +125,7 @@ export default function Progres() {
             <CardHeader><h2 className="text-primary">Riwayat nilai kuis</h2></CardHeader>
             <CardContent>
               {history.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Belum ada kuis yang selesai. <Link to="/kuis" className={link}>Kerjakan kuis</Link></p>
+                <EmptyState icon={ClipboardList} title="Belum ada kuis yang selesai" action={{ label: 'Kerjakan kuis', to: '/kuis' }} />
               ) : (
                 <Table>
                   <TableHeader>
@@ -149,7 +163,7 @@ export default function Progres() {
             <CardHeader><h2 className="text-primary">Materi</h2></CardHeader>
             <CardContent>
               {materials.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Belum ada materi yang dibuka. <Link to="/materi/glb" className={link}>Mulai dari GLB</Link></p>
+                <EmptyState icon={BookOpen} title="Belum ada materi yang dibuka" action={{ label: 'Mulai dari GLB', to: '/materi/glb' }} />
               ) : (
                 <ul className="divide-y">
                   {materials.map((m) => (

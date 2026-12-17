@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '@/api.js'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export const topics = [['glb', 'GLB'], ['glbb', 'GLBB'], ['parabola', 'Parabola']]
 export const simUrl = (type, params = {}) => `/simulasi/${type}?${new URLSearchParams(params)}`
@@ -21,10 +22,26 @@ export function useApi(path) {
   return state.path === path ? state : {}
 }
 
+/** Skeleton yang tetap diumumkan ke pembaca layar; children = bentuk skeleton khusus halaman. */
+export function Loading({ label = 'Memuat…', className = 'space-y-3', children }) {
+  return (
+    <div role="status" className={className}>
+      <span className="sr-only">{label}</span>
+      {children ?? (
+        <>
+          <Skeleton className="h-8 w-2/3 max-w-sm" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </>
+      )}
+    </div>
+  )
+}
+
 export function Status({ error }) {
   return error
     ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p>
-    : <p role="status" className="text-sm text-muted-foreground">Memuat…</p>
+    : <Loading />
 }
 
 export function TopicNav({ base, current }) {

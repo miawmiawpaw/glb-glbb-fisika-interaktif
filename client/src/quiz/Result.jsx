@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import CountUp from '@/components/CountUp.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { letter, num } from './format.js'
+import { letter } from './format.js'
 
 function show(r, value) {
   if (value == null || value === '') return 'Tidak dijawab'
@@ -27,14 +28,14 @@ export default function Result({ data, unsent = {} }) {
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-muted-foreground">Nilai</p>
-            <p className="font-mono text-5xl font-bold text-primary tabular-nums">{num(data.score)}</p>
+            <p className="font-mono text-5xl font-bold text-primary tabular-nums"><CountUp value={data.score} /></p>
           </div>
           <div className="space-y-1.5 sm:text-right">
             <p className={`flex items-center gap-2 text-lg font-bold sm:justify-end ${data.passed ? 'text-success' : 'text-destructive'}`}>
-              <Icon className="size-6" aria-hidden="true" /> {data.passed ? 'Tuntas' : 'Belum tuntas'}
+              <Icon className="size-6 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-50 motion-safe:duration-500" aria-hidden="true" /> {data.passed ? 'Tuntas' : 'Belum tuntas'}
             </p>
             <p className="text-sm text-muted-foreground">
-              <span className="font-mono tabular-nums">{correct}</span> dari <span className="font-mono tabular-nums">{data.results.length}</span> soal benar · nilai ketuntasan {data.passScore}
+              <span className="font-mono tabular-nums"><CountUp value={correct} format={(n) => Math.round(n)} /></span> dari <span className="font-mono tabular-nums">{data.results.length}</span> soal benar · nilai ketuntasan {data.passScore}
             </p>
           </div>
         </CardContent>
@@ -58,7 +59,7 @@ export default function Result({ data, unsent = {} }) {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base text-muted-foreground">Soal {i + 1}</h3>
-                <Badge variant="outline">
+                <Badge variant="outline" className={`motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-75 motion-safe:duration-300 ${r.isCorrect ? 'border-success' : 'border-destructive'}`}>
                   {r.isCorrect ? <CheckCircle2 className="text-success" aria-hidden="true" /> : <XCircle className="text-destructive" aria-hidden="true" />}
                   {r.isCorrect ? 'Benar' : 'Salah'}
                 </Badge>
