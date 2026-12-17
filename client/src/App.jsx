@@ -19,6 +19,7 @@ import LupaSandi from '@/pages/LupaSandi.jsx'
 import ResetSandi from '@/pages/ResetSandi.jsx'
 import Privasi from '@/pages/Privasi.jsx'
 import Syarat from '@/pages/Syarat.jsx'
+import Panduan from '@/pages/Panduan.jsx'
 import NotFound from '@/pages/NotFound.jsx'
 import DesignPreview from '@/pages/DesignPreview.jsx'
 import MockBeranda from '@/pages/design/MockBeranda.jsx'
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="reset-sandi" element={<ResetSandi />} />
         <Route path="privasi" element={<Privasi />} />
         <Route path="syarat" element={<Syarat />} />
+        <Route path="panduan" element={<Panduan />} />
         {import.meta.env.DEV && (
           <>
             <Route path="_design" element={<DesignPreview />} />

@@ -200,6 +200,7 @@ export default function Layout() {
             Lab Gerak — belajar GLB &amp; GLBB untuk SMA
           </p>
           <div className="flex flex-wrap gap-4">
+            <Link to="/panduan" className={`inline-flex min-h-11 items-center rounded underline underline-offset-4 hover:text-foreground ${focus}`}>Panduan</Link>
             <Link to="/privasi" className={`inline-flex min-h-11 items-center rounded underline underline-offset-4 hover:text-foreground ${focus}`}>Kebijakan Privasi</Link>
             <Link to="/syarat" className={`inline-flex min-h-11 items-center rounded underline underline-offset-4 hover:text-foreground ${focus}`}>Syarat &amp; Ketentuan</Link>
           </div>
