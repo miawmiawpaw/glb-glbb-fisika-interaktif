@@ -12,7 +12,9 @@
     "mail": "maildev --smtp 1025 --web 1080",
     "test": "npm test -w @glb/physics && npm test -w server && npm test -w client",
     "db:up": "node server/scripts/db-check.js",
-    "db:migrate": "npm run migrate -w server"
+    "db:migrate": "npm run migrate -w server",
+    "db:backup": "node server/scripts/backup.js",
+    "db:restore": "node server/scripts/restore.js"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
