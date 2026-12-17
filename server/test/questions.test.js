@@ -106,7 +106,10 @@ describe('kuis', () => {
     const q1 = await mkQ(mc());
     const c = await query("INSERT INTO classes (name, code, teacher_id) VALUES ('Kelas Uji Bank', 'UJB001', ?)", [guruId]);
     created.cls.push(c.insertId);
-    expect((await api('post', '/teacher/quizzes', guru2, quizBody([q1], { classId: c.insertId }))).status).toBe(400);
+    const q2 = (await api('post', '/teacher/questions', guru2, mc())).body.id;
+    const no = await api('post', '/teacher/quizzes', guru2, quizBody([q2], { classId: c.insertId }));
+    expect(no.status).toBe(400);
+    expect(Object.keys(no.body.fields)).toEqual(['classId']);
     const ok = await api('post', '/teacher/quizzes', guru, quizBody([q1], { classId: c.insertId }));
     expect(ok.status).toBe(201);
     created.quiz.push(ok.body.id);
@@ -181,5 +184,90 @@ describe('R16: kuis kelas hanya untuk anggota', () => {
     await query('INSERT INTO class_members (class_id, user_id) VALUES (?, ?)', [c.insertId, siswaId]);
     expect((await api('get', '/quizzes', siswa)).body.some((x) => x.id === qz)).toBe(true);
     expect((await api('post', `/quizzes/${qz}/attempts`, siswa)).status).toBe(201);
+  });
+});
+
+describe('kepemilikan per guru', () => {
+  let admin, b, qA, qB, quizA;
+  const snapshot = async () => [
+    await query('SELECT * FROM questions WHERE id=?', [qA]),
+    await query('SELECT * FROM quizzes WHERE id=?', [quizA]),
+    await query('SELECT * FROM quiz_questions WHERE quiz_id=? ORDER BY sort', [quizA]),
+  ];
+  beforeAll(async () => {
+    b = guru2;
+    admin = mk((await query("SELECT id FROM users WHERE email='admin@glb.test'"))[0].id, 'admin');
+    qA = await mkQ(num({ prompt: 'Soal rahasia uji bank?', answerKey: '42', explanation: 'Pembahasan rahasia.' }));
+    qB = (await api('post', '/teacher/questions', b, num())).body.id;
+    quizA = (await api('post', '/teacher/quizzes', guru, quizBody([qA]))).body.id;
+  });
+
+  it('daftar soal dan kuis hanya milik sendiri; kunci dan pembahasan tidak terbaca', async () => {
+    for (const p of ['/teacher/questions', '/teacher/questions?topic=glb']) {
+      const r = await api('get', p, b);
+      expect(r.body.map((x) => x.id)).toContain(qB);
+      expect(r.body.map((x) => x.id)).not.toContain(qA);
+      expect(r.text).not.toMatch(/rahasia/);
+    }
+    expect((await api('get', `/teacher/questions/${qA}`, b)).status).toBe(404);
+    expect((await api('get', '/teacher/quizzes', b)).body.map((x) => x.id)).not.toContain(quizA);
+    expect((await api('get', `/teacher/quizzes/${quizA}`, b)).status).toBe(404);
+    expect((await api('get', '/quizzes', b)).status).toBe(403);
+    expect((await api('post', `/quizzes/${quizA}/attempts`, b)).status).toBe(403);
+  });
+  it.each([
+    ['PUT soal', 'put', () => `/teacher/questions/${qA}`, () => num({ answerKey: '1' })],
+    ['PUT soal body kosong', 'put', () => `/teacher/questions/${qA}`, () => ({})],
+    ['DELETE soal', 'delete', () => `/teacher/questions/${qA}`, () => undefined],
+    ['PUT kuis (soal + class_id)', 'put', () => `/teacher/quizzes/${quizA}`, () => quizBody([qB])],
+    ['PUT kuis body kosong', 'put', () => `/teacher/quizzes/${quizA}`, () => ({})],
+    ['DELETE kuis', 'delete', () => `/teacher/quizzes/${quizA}`, () => undefined],
+  ])('guru lain: %s -> 403, tidak ada yang berubah', async (_n, m, path, body) => {
+    const before = await snapshot();
+    const r = await api(m, path(), b, body());
+    expect(r.status).toBe(403);
+    expect(r.body.error).toMatch(/bukan buatanmu/);
+    expect(await snapshot()).toEqual(before);
+  });
+  it('soal guru lain tidak bisa dimasukkan ke kuis sendiri (buat dan ubah)', async () => {
+    const c = await api('post', '/teacher/quizzes', b, quizBody([qB, qA]));
+    expect(c.status).toBe(400);
+    expect(c.body.fields.questionIds).toBeTruthy();
+    const own = (await api('post', '/teacher/quizzes', b, quizBody([qB]))).body.id;
+    const u = await api('put', `/teacher/quizzes/${own}`, b, quizBody([qB, qA]));
+    expect(u.status).toBe(400);
+    expect(await query('SELECT question_id FROM quiz_questions WHERE quiz_id=?', [own])).toEqual([{ question_id: qB }]);
+  });
+  it('soal guru lain yang sudah terlanjur ada di kuis tidak mengunci kuis itu', async () => {
+    const own = (await api('post', '/teacher/quizzes', b, quizBody([qB]))).body.id;
+    await query('INSERT INTO quiz_questions (quiz_id, question_id, sort) VALUES (?,?,1)', [own, qA]);
+    expect((await api('put', `/teacher/quizzes/${own}`, b, quizBody([qB, qA]))).status).toBe(200);
+  });
+  it('pemilik NULL: guru 403 dan tidak terdaftar, admin boleh', async () => {
+    const q = await mkQ(num());
+    const qz = (await api('post', '/teacher/quizzes', guru, quizBody([q]))).body.id;
+    await query('UPDATE questions SET created_by=NULL WHERE id=?', [q]);
+    await query('UPDATE quizzes SET created_by=NULL WHERE id=?', [qz]);
+    expect((await api('get', '/teacher/questions', guru)).body.map((x) => x.id)).not.toContain(q);
+    expect((await api('get', '/teacher/quizzes', guru)).body.map((x) => x.id)).not.toContain(qz);
+    expect((await api('put', `/teacher/questions/${q}`, guru, num())).status).toBe(403);
+    expect((await api('delete', `/teacher/questions/${q}`, guru)).status).toBe(403);
+    expect((await api('put', `/teacher/quizzes/${qz}`, guru, quizBody([q]))).status).toBe(403);
+    expect((await api('delete', `/teacher/quizzes/${qz}`, guru)).status).toBe(403);
+    expect((await api('put', `/teacher/questions/${q}`, admin, num())).status).toBe(200);
+    expect((await api('put', `/teacher/quizzes/${qz}`, admin, quizBody([q]))).status).toBe(200);
+    expect((await api('delete', `/teacher/quizzes/${qz}`, admin)).status).toBe(200);
+    expect((await api('delete', `/teacher/questions/${q}`, admin)).status).toBe(200);
+  });
+  it('admin melihat semua', async () => {
+    expect((await api('get', '/teacher/questions', admin)).body.map((x) => x.id)).toEqual(expect.arrayContaining([qA, qB]));
+    expect((await api('get', '/teacher/quizzes', admin)).body.map((x) => x.id)).toContain(quizA);
+  });
+  it('admin mengedit soal yang sudah dikerjakan: versi baru tetap milik guru aslinya', async () => {
+    expect((await api('post', `/quizzes/${quizA}/attempts`, siswa)).status).toBe(201);
+    await query('INSERT INTO attempt_answers (attempt_id, question_id, question_snapshot) SELECT MAX(id), ?, ? FROM attempts WHERE quiz_id=? ON DUPLICATE KEY UPDATE question_id=question_id', [qA, '{}', quizA]);
+    const r = await api('put', `/teacher/questions/${qA}`, admin, num({ prompt: 'Soal versi admin uji bank?' }));
+    expect(r.body.replaced).toBe(qA);
+    expect((await query('SELECT created_by FROM questions WHERE id=?', [r.body.id]))[0].created_by).toBe(guruId);
   });
 });

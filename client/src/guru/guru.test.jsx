@@ -38,6 +38,15 @@ it('kuis: menit dikirim sebagai detik, tanpa kelas = null', async () => {
   expect(await putBody(f)).toMatchObject({ timeLimitSec: 750, classId: null, questionIds: [7] })
 })
 
+it('kuis: soal yang bukan buatan sendiri tetap tampil dan bisa dilepas', async () => {
+  const quiz = { id: 3, topicId: 1, topicSlug: 'glb', title: 'Kuis GLB', timeLimitSec: 900, maxAttempts: 3, passScore: 75, shuffle: false, classId: null, questionIds: [7, 9] }
+  const f = show('kuis', { 'GET /api/teacher/quizzes': res([quiz]), 'GET /api/classes': res([]), 'GET /api/teacher/questions': res([{ id: 7, topicSlug: 'glb', prompt: 'Soal sendiri' }]), 'PUT /api/teacher/quizzes/3': res({ id: 3 }) })
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit Kuis GLB' }))
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Soal #9 bukan buatanmu/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }))
+  expect((await putBody(f)).questionIds).toEqual([7])
+})
+
 it('form kotor: pindah tab dan kembali minta konfirmasi', async () => {
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   show('materi', { 'GET /api/teacher/materials': res([]) })

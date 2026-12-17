@@ -42,6 +42,8 @@ function Form({ initial, classes, done }) {
       done()
     })
   }
+  // Soal guru lain yang terlanjur ada di kuis ini tidak ikut di daftar; tetap tampilkan supaya bisa dilepas.
+  const hidden = v.questionIds.filter((id) => !questions?.some((q) => q.id === id))
   const toggle = (id) => set('questionIds')(v.questionIds.includes(id) ? v.questionIds.filter((x) => x !== id) : [...v.questionIds, id])
 
   return (
@@ -65,14 +67,14 @@ function Form({ initial, classes, done }) {
           ...(v.classId !== 'none' && !classes.some((c) => String(c.id) === v.classId) ? [[v.classId, `Kelas #${v.classId}`]] : [])]} />
       <fieldset aria-describedby="soal-error" className="min-w-0 space-y-1.5">
         <legend className="text-sm font-semibold">Soal (<span className="font-mono tabular-nums">{v.questionIds.length}</span> dipilih)</legend>
-        {!questions ? <Status error={loadError} /> : !questions.length ? (
+        {!questions ? <Status error={loadError} /> : !questions.length && !hidden.length ? (
           <p className="text-sm text-muted-foreground">Belum ada soal. Buat dulu di tab Bank soal.</p>
         ) : (
           <div className="max-h-80 divide-y overflow-y-auto rounded-lg border px-3">
-            {questions.map((q) => (
+            {[...hidden.map((id) => ({ id, prompt: `Soal #${id} bukan buatanmu. Kalau dilepas, tidak bisa dipilih lagi.` })), ...questions].map((q) => (
               <label key={q.id} className={`${check} py-2`}>
                 <input type="checkbox" className={box} checked={v.questionIds.includes(q.id)} onChange={() => toggle(q.id)} />
-                <span className="min-w-0 break-words"><span className="font-mono text-xs text-muted-foreground">{q.topicSlug.toUpperCase()}</span> {q.prompt}</span>
+                <span className="min-w-0 break-words"><span className="font-mono text-xs text-muted-foreground">{q.topicSlug?.toUpperCase()}</span> {q.prompt}</span>
               </label>
             ))}
           </div>

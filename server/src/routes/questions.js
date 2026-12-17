@@ -12,6 +12,11 @@ const fail = (fields) => new HttpError(400, 'Data tidak valid. Periksa kolom yan
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const int = (v, lo, hi, def) => (v === undefined || v === null || v === '' ? def : Number.isInteger(Number(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : NaN);
 
+const isAdmin = (req) => req.user.role === 'admin';
+function assertOwner(req, row, what) {
+  if (!isAdmin(req) && row.created_by !== req.user.id) throw new HttpError(403, `${what} ini bukan buatanmu, jadi kamu tidak bisa mengubah atau menghapusnya.`);
+}
+
 const qOut = (r) => ({
   id: r.id, topicId: r.topic_id, topicSlug: r.slug, type: r.type, prompt: r.prompt,
   options: r.options ? JSON.parse(r.options) : null, answerKey: r.answer_key,
@@ -58,7 +63,7 @@ const insArgs = (v, uid) => [v.topicId, v.type, v.prompt, v.options, v.answerKey
 
 router.get('/teacher/questions', wrap(async (req, res) => {
   const topic = typeof req.query.topic === 'string' ? req.query.topic : null;
-  res.json((await query(`${Q_SQL} AND (? IS NULL OR t.slug=?) ORDER BY q.id`, [topic, topic])).map(qOut));
+  res.json((await query(`${Q_SQL} AND (? OR q.created_by=?) AND (? IS NULL OR t.slug=?) ORDER BY q.id`, [isAdmin(req), req.user.id, topic, topic])).map(qOut));
 }));
 
 router.post('/teacher/questions', wrap(async (req, res) => {
@@ -71,6 +76,7 @@ router.put('/teacher/questions/:id', wrap(async (req, res) => {
   const id = Number(req.params.id) || 0;
   const [old] = await query(`${Q_SQL} AND q.id=?`, [id]);
   if (!old) throw new HttpError(404, 'Soal tidak ditemukan.');
+  assertOwner(req, old, 'Soal');
   const v = await validQuestion(req.body ?? {});
   if (!old.used) {
     await query('UPDATE questions SET topic_id=?, type=?, prompt=?, options=?, answer_key=?, tolerance_pct=?, explanation=? WHERE id=?',
@@ -81,7 +87,7 @@ router.put('/teacher/questions/:id', wrap(async (req, res) => {
   const conn = await db.pool.getConnection();
   try {
     await conn.beginTransaction();
-    const [r] = await conn.query(INS, insArgs(v, req.user.id));
+    const [r] = await conn.query(INS, insArgs(v, old.created_by)); // versi baru tetap milik pembuatnya, juga saat admin yang mengedit
     await conn.query('UPDATE questions SET deleted_at=NOW() WHERE id=?', [id]);
     await conn.query('UPDATE quiz_questions SET question_id=? WHERE question_id=?', [r.insertId, id]);
     await conn.commit();
@@ -96,6 +102,9 @@ router.put('/teacher/questions/:id', wrap(async (req, res) => {
 
 router.delete('/teacher/questions/:id', wrap(async (req, res) => {
   const id = Number(req.params.id) || 0;
+  const [old] = await query('SELECT created_by FROM questions WHERE id=? AND deleted_at IS NULL', [id]);
+  if (!old) throw new HttpError(404, 'Soal tidak ditemukan.');
+  assertOwner(req, old, 'Soal');
   const r = await query('UPDATE questions SET deleted_at=NOW() WHERE id=? AND deleted_at IS NULL', [id]);
   if (!r.affectedRows) throw new HttpError(404, 'Soal tidak ditemukan.');
   await query('DELETE FROM quiz_questions WHERE question_id=?', [id]);
@@ -109,7 +118,7 @@ const quizOut = (r, ids) => ({
   maxAttempts: r.max_attempts, passScore: r.pass_score, shuffle: !!r.shuffle, classId: r.class_id, questionIds: ids,
 });
 
-async function validQuiz(b, user) {
+async function validQuiz(b, user, quizId = 0) {
   const f = {};
   const title = str(b.title);
   if (title.length < 3 || title.length > 160) f.title = 'Judul harus 3-160 karakter.';
@@ -130,7 +139,8 @@ async function validQuiz(b, user) {
   const qids = Array.isArray(b.questionIds) ? b.questionIds.map(Number) : [];
   if (!qids.length || qids.some((n) => !Number.isInteger(n)) || new Set(qids).size !== qids.length) f.questionIds = 'Pilih minimal 1 soal (tanpa duplikat).';
   else {
-    const ok = await query('SELECT id FROM questions WHERE deleted_at IS NULL AND id IN (?)', [qids]);
+    // Soal guru lain hanya boleh ikut kalau memang sudah ada di kuis ini (data lama / ditambahkan admin).
+    const ok = await query('SELECT id FROM questions WHERE deleted_at IS NULL AND id IN (?) AND (? OR created_by=? OR id IN (SELECT question_id FROM quiz_questions WHERE quiz_id=?))', [qids, user.role === 'admin', user.id, quizId]);
     if (ok.length !== qids.length) f.questionIds = 'Ada soal yang tidak ditemukan atau sudah dihapus.';
   }
   if (Object.keys(f).length) throw fail(f);
@@ -156,8 +166,8 @@ async function saveQuiz(id, v, uid) {
   }
 }
 
-router.get('/teacher/quizzes', wrap(async (_req, res) => {
-  const qs = await query('SELECT q.*, t.slug FROM quizzes q JOIN topics t ON t.id=q.topic_id ORDER BY q.id');
+router.get('/teacher/quizzes', wrap(async (req, res) => {
+  const qs = await query('SELECT q.*, t.slug FROM quizzes q JOIN topics t ON t.id=q.topic_id WHERE (? OR q.created_by=?) ORDER BY q.id', [isAdmin(req), req.user.id]);
   const links = await query('SELECT quiz_id, question_id FROM quiz_questions ORDER BY quiz_id, sort');
   res.json(qs.map((q) => quizOut(q, links.filter((l) => l.quiz_id === q.id).map((l) => l.question_id))));
 }));
@@ -169,14 +179,18 @@ router.post('/teacher/quizzes', wrap(async (req, res) => {
 
 router.put('/teacher/quizzes/:id', wrap(async (req, res) => {
   const id = Number(req.params.id) || 0;
-  if (!(await query('SELECT id FROM quizzes WHERE id=?', [id])).length) throw new HttpError(404, 'Kuis tidak ditemukan.');
-  const v = await validQuiz(req.body ?? {}, req.user);
+  const [old] = await query('SELECT created_by FROM quizzes WHERE id=?', [id]);
+  if (!old) throw new HttpError(404, 'Kuis tidak ditemukan.');
+  assertOwner(req, old, 'Kuis');
+  const v = await validQuiz(req.body ?? {}, req.user, id);
   res.json({ id: await saveQuiz(id, v, req.user.id) });
 }));
 
 router.delete('/teacher/quizzes/:id', wrap(async (req, res) => {
   const id = Number(req.params.id) || 0;
-  if (!(await query('SELECT id FROM quizzes WHERE id=?', [id])).length) throw new HttpError(404, 'Kuis tidak ditemukan.');
+  const [old] = await query('SELECT created_by FROM quizzes WHERE id=?', [id]);
+  if (!old) throw new HttpError(404, 'Kuis tidak ditemukan.');
+  assertOwner(req, old, 'Kuis');
   if ((await query('SELECT 1 FROM attempts WHERE quiz_id=? LIMIT 1', [id])).length) throw new HttpError(409, 'Kuis sudah dikerjakan siswa, tidak bisa dihapus.');
   await query('DELETE FROM quizzes WHERE id=?', [id]); // quiz_questions ikut terhapus (CASCADE)
   await logActivity(req.user.id, 'content_delete', `quiz:${id}`);
