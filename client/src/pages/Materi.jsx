@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import EmptyState from '@/components/EmptyState.jsx'
 import MotionDemo from '@/content/MotionDemo.jsx'
-import { Status, TopicNav, h1, simUrl, useApi } from '@/content/shared.jsx'
+import { Status, TopicNav, h1, simUrl, topics, useApi } from '@/content/shared.jsx'
 
 function Media({ type, url, alt, captions_url }) {
   return (
@@ -70,9 +70,12 @@ export default function Materi() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className={h1}>{topic.data.topic.title}</h1>
-      </div>
+      <header className="flex flex-col gap-2 overflow-hidden rounded-2xl bg-tint-blue p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 md:px-8">
+        <h1 className={`${h1} min-w-0`}>{topic.data.topic.title}</h1>
+        {topics.some(([s]) => s === slug) && (
+          <img src={`/img/materi/${slug}.svg`} alt="" width="320" height="140" className="h-auto w-full max-w-56 self-end sm:max-w-64 sm:shrink-0 sm:self-center" />
+        )}
+      </header>
       <TopicNav base="materi" current={slug} />
 
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">

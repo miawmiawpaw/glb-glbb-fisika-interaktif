@@ -3,20 +3,44 @@ import { Link, useParams } from 'react-router-dom'
 import { BookOpen, ChevronDown, Info, Lightbulb, MonitorPlay } from 'lucide-react'
 import EmptyState from '@/components/EmptyState.jsx'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Status, TopicNav, h1, simUrl, useApi } from '@/content/shared.jsx'
+
+// Foto per judul contoh bawaan (kredit: public/img/contoh/SUMBER.md); contoh lain memakai imageUrl atau placeholder.
+const photos = {
+  'Eskalator di pusat perbelanjaan': ['eskalator', 'Eskalator panjang di lorong stasiun'],
+  'Kereta di rel lurus': ['kereta', 'Kereta listrik merah melaju di rel lurus'],
+  'Sepeda motor di lampu hijau': ['motor', 'Pengendara sepeda motor berhelm melaju di jalan'],
+  'Mangga jatuh dari pohon': ['mangga', 'Buah mangga tergantung di pohonnya'],
+  'Tendangan bola di lapangan': ['tendangan', 'Pemain mengayunkan kaki untuk menendang bola di lapangan'],
+  'Bola menggelinding dari tepi meja': ['bola-meja', 'Bola pingpong di dekat tepi meja'],
+}
+
+function Picture({ ex }) {
+  const box = 'aspect-video w-full rounded-xl md:aspect-[4/3]'
+  const photo = photos[ex.title]
+  if (ex.imageUrl) return <img src={ex.imageUrl} alt={`Ilustrasi: ${ex.title}`} loading="lazy" className={`${box} bg-muted object-contain`} />
+  if (photo) return <img src={`/img/contoh/${photo[0]}.webp`} alt={photo[1]} loading="lazy" className={`${box} object-cover shadow-md shadow-brand/15`} />
+  return (
+    <div className={`${box} flex items-center justify-center bg-gradient-to-br from-tint-blue to-tint-violet text-primary`} aria-hidden="true">
+      <Lightbulb className="size-16" strokeWidth={1.5} />
+    </div>
+  )
+}
 
 function Example({ ex }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-primary"><h2>{ex.title}</h2></CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <p className="max-w-xl leading-relaxed">{ex.story}</p>
-        {ex.imageUrl && <img src={ex.imageUrl} alt={`Ilustrasi: ${ex.title}`} className="h-auto w-full max-w-xl rounded-xl border" />}
+    <Card className="grid items-start gap-y-6 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+      <div className="px-(--card-spacing) md:pr-0">
+        <Picture ex={ex} />
+      </div>
+      <CardContent className="min-w-0 space-y-6">
+        <div className="space-y-2">
+          <CardTitle className="text-primary"><h2>{ex.title}</h2></CardTitle>
+          <p className="max-w-xl leading-relaxed">{ex.story}</p>
+        </div>
         <div className="bg-grid-mm max-w-xl rounded-xl border p-4">
           <h3 className="text-primary">Diketahui</h3>
           <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 font-mono text-sm tabular-nums">
