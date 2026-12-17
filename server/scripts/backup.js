@@ -1,4 +1,4 @@
-// npm run db:backup -> backups/<DB_NAME>-YYYYMMDD.sql
+// npm run db:backup -> backups/<DB_NAME>-YYYYMMDD-HHmmss.sql (argumen opsional mengganti awalan nama)
 import '../src/env.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -8,7 +8,11 @@ const e = process.env, db = e.DB_NAME || 'glb';
 const dir = fileURLToPath(new URL('../../backups/', import.meta.url));
 fs.mkdirSync(dir, { recursive: true });
 const d = new Date(), p = (n) => String(n).padStart(2, '0');
-const file = `${dir}${db}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.sql`;
+const file = `${dir}${process.argv[2] || db}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.sql`;
+if (fs.existsSync(file)) {
+  console.error(`Cadangan ${file} sudah ada. Tunggu sedetik lalu ulangi.`);
+  process.exit(1);
+}
 const bin = e.MYSQLDUMP_BIN || (process.platform === 'win32' ? 'C:/xampp/mysql/bin/mysqldump.exe' : 'mysqldump');
 const r = spawnSync(bin, [
   `--host=${e.DB_HOST || '127.0.0.1'}`, `--port=${e.DB_PORT || 3306}`, `--user=${e.DB_USER || 'root'}`,

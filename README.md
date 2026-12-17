@@ -78,22 +78,27 @@ npm test -w client
 MySQL XAMPP harus menyala. Skrip memakai `C:/xampp/mysql/bin/mysqldump.exe` dan `mysql.exe`; bila XAMPP ada di tempat lain, set `MYSQLDUMP_BIN` dan `MYSQL_BIN`.
 
 ```sh
-npm run db:backup                                   # -> backups/glb-YYYYMMDD.sql
-npm run db:restore -- backups/glb-20261217.sql      # menimpa tabel di database glb
+npm run db:backup                                           # -> backups/glb-YYYYMMDD-HHmmss.sql
+npm run db:restore -- backups/glb-20261217-210000.sql --yes  # menimpa tabel di database glb
 ```
 
-- Menjalankan cadangan dua kali di hari yang sama menimpa berkas hari itu.
-- Pemulihan **menimpa** isi tabel dengan isi berkas cadangan.
+- Nama berkas memuat tanggal dan jam, jadi cadangan lama tidak tertimpa.
+- Pemulihan **menimpa** isi tabel dengan isi berkas cadangan. Tanpa `--yes` perintah hanya menampilkan database dan berkas tujuan lalu berhenti. Dengan `--yes`, isi database saat ini dicadangkan dulu ke `backups/pre-restore-YYYYMMDD-HHmmss.sql`; bila cadangan itu gagal, pemulihan dibatalkan.
 - Berkas unggahan guru ada di `server/uploads/` dan tidak termasuk dump; salin folder itu terpisah.
 - Folder `backups/` berisi data pribadi siswa dan tidak di-commit ke git. Simpan di tempat aman dan hapus cadangan lama secara berkala.
 
 ### Cadangan harian otomatis
 
-Windows (Task Scheduler), setiap hari pukul 21.00, ganti path dengan folder proyek:
+Kedua cara di bawah adalah **contoh yang belum diuji**; sesuaikan dan coba dulu di mesinmu.
 
-```powershell
-schtasks /Create /TN "LabGerak Backup" /SC DAILY /ST 21:00 /TR "cmd /c cd /d \"C:\path\ke\proyek\" && npm run db:backup"
+Windows (Task Scheduler): simpan dua baris ini sebagai `backup-harian.cmd` di folder proyek (`%~dp0` otomatis menjadi folder itu, jadi path tidak perlu ditulis):
+
+```bat
+@cd /d "%~dp0"
+@call npm run db:backup
 ```
+
+Klik dua kali berkas itu untuk mencobanya. Kalau berhasil, buka **Task Scheduler > Create Basic Task**, pilih **Daily** pukul 21.00, **Start a program**, lalu **Browse** ke `backup-harian.cmd`.
 
 Linux (`crontab -e`):
 
