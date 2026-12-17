@@ -6,3 +6,5 @@ server/uploads/*
 backups/
 .superpowers/
 coverage/
+
+client/dist/

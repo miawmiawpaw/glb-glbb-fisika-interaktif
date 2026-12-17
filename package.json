@@ -1,0 +1,22 @@
+{
+  "name": "glb-glbb",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared/physics",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client,mail -c blue,green,yellow \"npm run dev -w server\" \"npm run dev -w client\" \"npm run mail\"",
+    "mail": "maildev --smtp 1025 --web 1080",
+    "test": "npm test -w @glb/physics && npm test -w server && npm test -w client",
+    "db:up": "node server/scripts/db-check.js",
+    "db:migrate": "npm run migrate -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "maildev": "^3.0.0",
+    "vitest": "^5.1.2"
+  }
+}
