@@ -4,6 +4,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 const AuthContext = createContext(null)
 
 function readUser() {
+  if (!localStorage.getItem('token')) return null
   try {
     return JSON.parse(localStorage.getItem('user'))
   } catch {
