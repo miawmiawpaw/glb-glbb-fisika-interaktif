@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/auth.js';
+import quizRoutes from './routes/quiz.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 const app = express();
@@ -12,6 +13,7 @@ app.use('/uploads', express.static(fileURLToPath(new URL('../uploads/', import.m
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
+app.use('/api', quizRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
