@@ -20,6 +20,10 @@ import ResetSandi from '@/pages/ResetSandi.jsx'
 import Privasi from '@/pages/Privasi.jsx'
 import Syarat from '@/pages/Syarat.jsx'
 import NotFound from '@/pages/NotFound.jsx'
+import DesignPreview from '@/pages/DesignPreview.jsx'
+import MockBeranda from '@/pages/design/MockBeranda.jsx'
+import MockSimulasi from '@/pages/design/MockSimulasi.jsx'
+import MockKuis from '@/pages/design/MockKuis.jsx'
 
 const only = (roles, el) => <RequireRole roles={roles}>{el}</RequireRole>
 
@@ -45,6 +49,14 @@ export default function App() {
         <Route path="reset-sandi" element={<ResetSandi />} />
         <Route path="privasi" element={<Privasi />} />
         <Route path="syarat" element={<Syarat />} />
+        {import.meta.env.DEV && (
+          <>
+            <Route path="_design" element={<DesignPreview />} />
+            <Route path="_design/beranda" element={<MockBeranda />} />
+            <Route path="_design/simulasi" element={<MockSimulasi />} />
+            <Route path="_design/kuis" element={<MockKuis />} />
+          </>
+        )}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
