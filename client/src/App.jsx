@@ -1,122 +1,52 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Route, Routes } from 'react-router-dom'
+import { RequireRole } from '@/auth/AuthContext.jsx'
+import Layout from '@/layout/Layout.jsx'
+import Beranda from '@/pages/Beranda.jsx'
+import Materi from '@/pages/Materi.jsx'
+import SimGlb from '@/pages/SimGlb.jsx'
+import SimGlbb from '@/pages/SimGlbb.jsx'
+import SimParabola from '@/pages/SimParabola.jsx'
+import Contoh from '@/pages/Contoh.jsx'
+import Kuis from '@/pages/Kuis.jsx'
+import KuisAttempt from '@/pages/KuisAttempt.jsx'
+import Progres from '@/pages/Progres.jsx'
+import Guru from '@/pages/Guru.jsx'
+import Admin from '@/pages/Admin.jsx'
+import Login from '@/pages/Login.jsx'
+import Daftar from '@/pages/Daftar.jsx'
+import Verifikasi from '@/pages/Verifikasi.jsx'
+import LupaSandi from '@/pages/LupaSandi.jsx'
+import ResetSandi from '@/pages/ResetSandi.jsx'
+import Privasi from '@/pages/Privasi.jsx'
+import Syarat from '@/pages/Syarat.jsx'
+import NotFound from '@/pages/NotFound.jsx'
 
-function App() {
-  const [count, setCount] = useState(0)
+const only = (roles, el) => <RequireRole roles={roles}>{el}</RequireRole>
 
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Beranda />} />
+        <Route path="materi/:slug" element={<Materi />} />
+        <Route path="simulasi/glb" element={<SimGlb />} />
+        <Route path="simulasi/glbb" element={<SimGlbb />} />
+        <Route path="simulasi/parabola" element={<SimParabola />} />
+        <Route path="contoh/:slug" element={<Contoh />} />
+        <Route path="kuis" element={only(['siswa'], <Kuis />)} />
+        <Route path="kuis/:attemptId" element={only(['siswa'], <KuisAttempt />)} />
+        <Route path="progres" element={only(['siswa'], <Progres />)} />
+        <Route path="guru/*" element={only(['guru'], <Guru />)} />
+        <Route path="admin/*" element={only(['admin'], <Admin />)} />
+        <Route path="login" element={<Login />} />
+        <Route path="daftar" element={<Daftar />} />
+        <Route path="verifikasi" element={<Verifikasi />} />
+        <Route path="lupa-sandi" element={<LupaSandi />} />
+        <Route path="reset-sandi" element={<ResetSandi />} />
+        <Route path="privasi" element={<Privasi />} />
+        <Route path="syarat" element={<Syarat />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   )
 }
-
-export default App
