@@ -32,6 +32,16 @@ describe('materi', () => {
     expect(r.body.sections.some((s) => s.media.some((m) => m.type === 'video' && m.captions_url))).toBe(true);
     expect(r.body.sections.every((s) => s.media.filter((m) => m.type === 'image').every((m) => m.alt))).toBe(true);
   });
+  it('REQ-4.2.3: tiap materi (GLB, GLBB, parabola) punya gambar, audio, dan video bertakarir, dan berkasnya ada', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const id of [1, 2, 3]) {
+      const media = (await request(app).get(`/api/materials/${id}`)).body.sections.flatMap((x) => x.media);
+      for (const t of ['image', 'audio', 'video']) expect(media.some((m) => m.type === t), `materi ${id} ${t}`).toBe(true);
+      for (const m of media) {
+        for (const u of [m.url, m.captions_url].filter(Boolean)) expect(existsSync(new URL(`..${u}`, import.meta.url)), u).toBe(true);
+      }
+    }
+  });
   it('draft & tak ada -> 404 untuk publik', async () => {
     await query("UPDATE materials SET status='draft' WHERE id=3");
     const r = await request(app).get('/api/materials/3');

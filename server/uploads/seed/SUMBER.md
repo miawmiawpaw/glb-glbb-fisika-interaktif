@@ -41,4 +41,16 @@ vid glb-animasi.mp4 "40+56*t" "GLB - kecepatan tetap" "4*t" "v = 4 m/s, jarak ti
 vid glbb-animasi.mp4 "40+5.5*t*t" "GLBB - kecepatan bertambah" "0.25*t*t" "a = 0,5 m/s^2, jarak tiap detik makin besar"
 ```
 
-Berkas WebVTT (`glb-animasi.vtt`, `glbb-animasi.vtt`) ditulis tangan dalam bahasa Indonesia.
+Aset parabola (ditambahkan kemudian, fungsi `T` dan variabel `F`, `FB` di atas dipakai juga):
+
+```bash
+# Nada: tinggi nada naik sampai t = 5 s lalu turun (mewakili kecepatan tegak)
+ffmpeg -y -loglevel error -f lavfi -i "aevalsrc='0.3*sin(2*PI*(300*t+300*(10/PI)*(1-cos(PI*t/10))))':s=44100:d=10" -ac 1 -b:a 64k parabola-nada.mp3
+
+# Video 10 detik: vx = 10 m/s, y = 49 t - 4,9 t^2 (puncak 122,5 m pada t = 5 s)
+ffmpeg -y -loglevel error -f lavfi -i "color=c=white:s=640x360:r=25:d=10" -f lavfi -i "color=c=0xea580c:s=28x28:r=25:d=10" \
+  -filter_complex "[0]drawbox=x=40:y=250:w=580:h=4:color=0x1e3a8a:t=fill,$(T "Gerak parabola" 30 20 26 0x1e3a8a),$(T "vx = 10 m/s tetap, g = 9,8 m/s^2" 30 60 20 0x333333),drawtext=$F:text='t = %{eif\:t\:d} s':x=30:y=300:fontsize=24:fontcolor=black,drawtext=$F:text='x = %{eif\:10*t\:d} m':x=240:y=300:fontsize=24:fontcolor=0x1e3a8a,drawtext=$F:text='y = %{eif\:49*t-4.9*t*t\:d} m':x=450:y=300:fontsize=24:fontcolor=0x15803d[b];[b][1]overlay=x='40+56*t':y='214-120*(49*t-4.9*t*t)/122.5':eval=frame" \
+  -c:v libx264 -pix_fmt yuv420p -crf 30 -an -movflags +faststart parabola-animasi.mp4
+```
+
+Berkas WebVTT (`glb-animasi.vtt`, `glbb-animasi.vtt`, `parabola-animasi.vtt`) ditulis tangan dalam bahasa Indonesia.
