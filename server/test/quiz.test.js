@@ -104,6 +104,9 @@ describe('simpan, submit, nilai', () => {
     expect(r2).toMatchObject({ isCorrect: true, correctAnswer: '60', answer: '60' });
     expect(r2.explanation).toContain('x = x0');
     expect((await put(siswa, a.id, { 2: '1' })).status).toBe(409);
+    expect((await query('SELECT answer FROM attempt_answers WHERE attempt_id=? AND question_id=2', [a.id]))[0].answer).toBe('60');
+    expect(s.body.results.every((r) => typeof r.isCorrect === 'boolean')).toBe(true);
+    expect((await query('SELECT COUNT(*) c FROM attempt_answers WHERE attempt_id=? AND is_correct IS NULL', [a.id]))[0].c).toBe(0);
     const list = (await request(app).get('/api/quizzes?topic=glb').set(auth(siswa))).body;
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ id: 1, questionCount: 12, attemptsUsed: 1, attemptsLeft: 2, bestScore: 17, openAttemptId: null });

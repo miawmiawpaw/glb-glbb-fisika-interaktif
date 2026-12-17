@@ -19,12 +19,25 @@ const shuffled = (a) => {
   return r;
 };
 
-// Menilai attempt dari jawaban tersimpan; hanya satu pemanggil yang berhasil menandai submitted.
+// Menilai attempt secara atomik: submitted_at, score, dan is_correct dalam satu transaksi.
 async function grade(attemptId) {
-  const rows = await query('SELECT question_id, question_snapshot, answer FROM attempt_answers WHERE attempt_id=?', [attemptId]);
-  const flags = rows.map((r) => gradeAnswer(JSON.parse(r.question_snapshot), r.answer));
-  const r = await query('UPDATE attempts SET submitted_at=NOW(), score=? WHERE id=? AND submitted_at IS NULL', [scoreAttempt(flags), attemptId]);
-  if (r.affectedRows) for (const [i, row] of rows.entries()) await query('UPDATE attempt_answers SET is_correct=? WHERE attempt_id=? AND question_id=?', [flags[i] ? 1 : 0, attemptId, row.question_id]);
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [[a]] = await conn.query('SELECT submitted_at FROM attempts WHERE id=? FOR UPDATE', [attemptId]);
+    if (!a.submitted_at) {
+      const [rows] = await conn.query('SELECT question_id, question_snapshot, answer FROM attempt_answers WHERE attempt_id=?', [attemptId]);
+      const flags = rows.map((r) => gradeAnswer(JSON.parse(r.question_snapshot), r.answer));
+      for (const [i, r] of rows.entries()) await conn.query('UPDATE attempt_answers SET is_correct=? WHERE attempt_id=? AND question_id=?', [flags[i] ? 1 : 0, attemptId, r.question_id]);
+      await conn.query('UPDATE attempts SET submitted_at=NOW(), score=? WHERE id=?', [scoreAttempt(flags), attemptId]);
+    }
+    await conn.commit();
+  } catch (e) {
+    await conn.rollback();
+    throw e;
+  } finally {
+    conn.release();
+  }
 }
 
 const loadAttempt = async (id) =>
@@ -49,11 +62,11 @@ async function view(a) {
   if (!a.submitted_at) a = await loadAttempt(a.id); // segarkan bila baru dinilai
   const order = JSON.parse(a.question_order);
   const rows = await query('SELECT question_id, question_snapshot, answer, is_correct FROM attempt_answers WHERE attempt_id=?', [a.id]);
-  const byId = new Map(rows.map((r) => [r.question_id, { snap: JSON.parse(r.question_snapshot), answer: r.answer, isCorrect: r.is_correct }]));
+  const byId = new Map(rows.map((r) => [r.question_id, { snap: JSON.parse(r.question_snapshot), answer: r.answer, isCorrect: gradeAnswer(JSON.parse(r.question_snapshot), r.answer) }]));
   const items = order.map((o) => {
     const { snap, answer, isCorrect } = byId.get(o.questionId);
     const opts = snap.options && o.options ? o.options.map((id) => snap.options.find((x) => x.id === id)) : snap.options ?? [];
-    return { id: o.questionId, snap, answer, isCorrect: !!isCorrect, options: opts };
+    return { id: o.questionId, snap, answer, isCorrect, options: opts.map(({ id, text }) => ({ id, text })) };
   });
   const base = {
     id: a.id, quizId: a.quiz_id, title: a.title, deadlineAt: a.deadline_at, serverNow: a.now_db,
@@ -100,7 +113,7 @@ router.post('/quizzes/:id/attempts', ...siswaOnly, wrap(async (req, res) => {
     const [[quiz]] = await conn.query('SELECT * FROM quizzes WHERE id=?', [Number(req.params.id) || 0]);
     if (!quiz) throw new HttpError(404, 'Kuis tidak ditemukan.');
     const [[open]] = await conn.query(
-      `SELECT id FROM attempts WHERE quiz_id=? AND user_id=? AND submitted_at IS NULL AND deadline_at >= NOW() - INTERVAL ${GRACE_SEC} SECOND LIMIT 1`, [quiz.id, req.user.id]);
+      `SELECT id FROM attempts WHERE quiz_id=? AND user_id=? AND submitted_at IS NULL AND deadline_at > NOW() LIMIT 1`, [quiz.id, req.user.id]);
     if (open) attemptId = open.id;
     else {
       const [[{ used }]] = await conn.query('SELECT COUNT(*) AS used FROM attempts WHERE quiz_id=? AND user_id=?', [quiz.id, req.user.id]);
@@ -141,7 +154,11 @@ router.put('/attempts/:id/answers', requireAuth, wrap(async (req, res) => {
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) throw new HttpError(400, 'Format jawaban tidak valid.');
   const entries = Object.entries(answers);
   if (entries.some(([, v]) => typeof v !== 'string' || v.length > 100)) throw new HttpError(400, 'Jawaban harus berupa teks maksimal 100 karakter.');
-  for (const [qid, v] of entries) await query('UPDATE attempt_answers SET answer=? WHERE attempt_id=? AND question_id=?', [v, a.id, Number(qid) || 0]);
+  // Penulisan dijaga di SQL: jawaban tidak berubah bila attempt dinilai di antara pemeriksaan dan penulisan.
+  for (const [qid, v] of entries)
+    await query(`UPDATE attempt_answers aa JOIN attempts t ON t.id=aa.attempt_id SET aa.answer=?
+      WHERE aa.attempt_id=? AND aa.question_id=? AND t.submitted_at IS NULL AND t.deadline_at >= NOW() - INTERVAL ${GRACE_SEC} SECOND`, [v, a.id, Number(qid) || 0]);
+  if ((await loadAttempt(a.id)).submitted_at) throw new HttpError(409, 'Waktu habis. Jawaban sudah dinilai otomatis.');
   res.json({ ok: true, savedAt: new Date().toISOString() });
 }));
 
