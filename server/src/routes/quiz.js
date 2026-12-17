@@ -95,8 +95,8 @@ router.get('/quizzes', ...siswaOnly, wrap(async (req, res) => {
        (SELECT COUNT(*) FROM attempts a WHERE a.quiz_id=q.id AND a.user_id=?) AS used,
        (SELECT MAX(a.score) FROM attempts a WHERE a.quiz_id=q.id AND a.user_id=? AND a.submitted_at IS NOT NULL) AS best,
        (SELECT MAX(a.id) FROM attempts a WHERE a.quiz_id=q.id AND a.user_id=? AND a.submitted_at IS NULL) AS open_id
-     FROM quizzes q JOIN topics t ON t.id=q.topic_id WHERE (? IS NULL OR t.slug=?) ORDER BY q.id`,
-    [req.user.id, req.user.id, req.user.id, topic, topic]);
+     FROM quizzes q JOIN topics t ON t.id=q.topic_id WHERE (? IS NULL OR t.slug=?) AND (q.class_id IS NULL OR q.class_id IN (SELECT class_id FROM class_members WHERE user_id=?)) ORDER BY q.id`,
+    [req.user.id, req.user.id, req.user.id, topic, topic, req.user.id]);
   res.json(rows.map((r) => ({
     id: r.id, title: r.title, topic: r.topic, questionCount: Number(r.question_count), timeLimitSec: r.time_limit_sec,
     maxAttempts: r.max_attempts, passScore: r.pass_score, attemptsUsed: Number(r.used),
@@ -112,6 +112,10 @@ router.post('/quizzes/:id/attempts', ...siswaOnly, wrap(async (req, res) => {
     await conn.query('SELECT id FROM users WHERE id=? FOR UPDATE', [req.user.id]); // serialisasi klik ganda per siswa
     const [[quiz]] = await conn.query('SELECT * FROM quizzes WHERE id=?', [Number(req.params.id) || 0]);
     if (!quiz) throw new HttpError(404, 'Kuis tidak ditemukan.');
+    if (quiz.class_id) {
+      const [[m]] = await conn.query('SELECT 1 AS ok FROM class_members WHERE class_id=? AND user_id=?', [quiz.class_id, req.user.id]);
+      if (!m) throw new HttpError(404, 'Kuis tidak ditemukan.');
+    }
     const [[open]] = await conn.query(
       `SELECT id FROM attempts WHERE quiz_id=? AND user_id=? AND submitted_at IS NULL AND deadline_at > NOW() LIMIT 1`, [quiz.id, req.user.id]);
     if (open) attemptId = open.id;
