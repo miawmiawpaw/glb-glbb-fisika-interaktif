@@ -1,4 +1,5 @@
-const fmt = (n) => n.toLocaleString('id-ID')
+// Tanpa pemisah ribuan: parseDecimal membaca titik sebagai koma desimal.
+const fmt = (n) => n.toLocaleString('id-ID', { useGrouping: false })
 
 // spec: [kunci, nama, min, max, satuan, minEksklusif]
 function check(values, spec) {

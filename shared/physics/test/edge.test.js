@@ -57,7 +57,8 @@ describe('validasi', () => {
   })
   it('NaN wajib diisi, batas', () => {
     expect(validateGLB({ x0: NaN, v: 1, t: 1 }).errors.x0).toBe('Posisi awal wajib diisi angka.')
-    expect(validateGLB({ x0: 0, v: 1, t: 3601 }).errors.t).toBe('Waktu paling besar 3.600 s.')
+    expect(validateGLB({ x0: 0, v: 1, t: 3601 }).errors.t).toBe('Waktu paling besar 3600 s.')
+    expect(validateGLBB({ x0: 1001, v0: 0, a: 0, t: 1 }).errors.x0).toBe('Posisi awal harus antara -1000 dan 1000 m.')
     expect(validateGLB({ x0: 0, v: 101, t: 1 }).errors.v).toBe('Kecepatan harus antara -100 dan 100 m/s.')
   })
   it('parabola', () => {
