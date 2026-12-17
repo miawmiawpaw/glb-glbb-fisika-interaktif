@@ -224,7 +224,7 @@ export default function MockSimulasi() {
                 <p className="font-mono text-xs font-bold">v (m/s)</p>
                 <Plot title="Grafik kecepatan v terhadap waktu t" height={170} xMax={tEnd} yMax={40} xTicks={[0, 60, 120, 180, 240]} yTicks={[0, 10, 20, 30, 40]} xLabel="t (s)" cursor={now}
                   marker={{ t: 240, y: 0, label: palette.stop.label }}
-                  series={[{ fn: vGlbb, label: 'GLBB', current: true, dy: -24 }, { fn: () => v0, label: 'GLB', dash: palette.glb.dash }]} />
+                  series={[{ fn: vGlbb, label: 'GLBB', current: true, dy: -30 }, { fn: () => v0, label: 'GLB', dash: palette.glb.dash }]} />
               </div>
             </CardContent>
           </Card>

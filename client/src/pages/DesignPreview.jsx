@@ -156,14 +156,14 @@ export default function DesignPreview() {
       </Section>
 
       <Section title="Stepper materi (Origin UI)">
-        <Stepper defaultValue={2}>
+        <nav aria-label="Bagian materi"><Stepper defaultValue={2}>
           {steps.map((s, i) => (
             <StepperItem key={s} step={i + 1} className="not-last:flex-1">
-              <StepperTrigger className="p-1"><StepperIndicator /><span className="hidden sm:block"><StepperTitle>{s}</StepperTitle><StepperDescription>Bagian {i + 1}</StepperDescription></span></StepperTrigger>
+              <StepperTrigger className="p-1"><StepperIndicator /><span className="sr-only sm:not-sr-only"><StepperTitle>{s}</StepperTitle><StepperDescription>Bagian {i + 1}</StepperDescription></span></StepperTrigger>
               {i < steps.length - 1 && <StepperSeparator className="mx-3" />}
             </StepperItem>
           ))}
-        </Stepper>
+        </Stepper></nav>
       </Section>
 
       <Section title="Kartu statistik, timer, kartu topik">

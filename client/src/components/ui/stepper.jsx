@@ -1,3 +1,4 @@
+// Title/Description berupa <span> (isi <button> hanya boleh phrasing content).
 // Sumber: Origin UI "Stepper" (21st.dev id 769, https://21st.dev/@originui/components/stepper), dikonversi ke JSX + token Catatan Lab.
 import * as React from "react"
 import { createContext, useContext } from "react"
@@ -85,12 +86,12 @@ const StepperIndicator = React.forwardRef(({ asChild = false, className, childre
 StepperIndicator.displayName = "StepperIndicator"
 
 const StepperTitle = React.forwardRef(({ className, ...props }, ref) => (
-  <h3 ref={ref} className={cn("text-sm font-semibold", className)} {...props} />
+  <span ref={ref} className={cn("block text-sm font-semibold", className)} {...props} />
 ))
 StepperTitle.displayName = "StepperTitle"
 
 const StepperDescription = React.forwardRef(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+  <span ref={ref} className={cn("block text-sm text-muted-foreground", className)} {...props} />
 ))
 StepperDescription.displayName = "StepperDescription"
 
