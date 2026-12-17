@@ -89,6 +89,7 @@ CREATE TABLE classes (
 CREATE TABLE class_members (
   class_id INT NOT NULL,
   user_id INT NOT NULL,
+  joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (class_id, user_id),
   FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE

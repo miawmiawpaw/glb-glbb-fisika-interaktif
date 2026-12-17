@@ -7,6 +7,7 @@ import quizRoutes from './routes/quiz.js';
 import contentRoutes from './routes/content.js';
 import teacherRoutes from './routes/teacher.js';
 import questionRoutes from './routes/questions.js';
+import classRoutes from './routes/classes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 const app = express();
@@ -20,6 +21,7 @@ app.use('/api', quizRoutes);
 app.use('/api', contentRoutes);
 app.use('/api', teacherRoutes);
 app.use('/api', questionRoutes);
+app.use('/api', classRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
