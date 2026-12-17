@@ -9,8 +9,8 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const materi = [['/materi/glb', 'GLB'], ['/materi/glbb', 'GLBB'], ['/materi/parabola', 'Parabola']]
 
 const linkClass = (isActive) =>
-  `flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-medium lg:px-2 xl:px-3 lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
-    isActive ? 'bg-accent text-primary font-semibold' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+  `relative flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-medium lg:px-2 xl:px-3 lg:min-h-9 lg:pointer-coarse:min-h-11 transition-[color,background-color,scale] duration-200 motion-safe:active:scale-[0.97] after:pointer-events-none after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:rounded-full after:bg-primary after:transition-[scale] after:duration-300 after:ease-out ${focus} ${
+    isActive ? 'bg-accent text-primary font-semibold after:scale-x-100' : 'text-muted-foreground after:scale-x-0 hover:bg-muted hover:text-foreground hover:after:scale-x-100 active:bg-muted'
   }`
 const item = ({ isActive }) => linkClass(isActive)
 
@@ -53,7 +53,7 @@ function MateriMenu({ onNavigate }) {
       <ul
         id="menu-materi"
         hidden={!open}
-        className="mt-1 space-y-1 pl-3 lg:absolute lg:top-full lg:left-0 lg:z-50 lg:min-w-44 lg:rounded-3xl lg:border lg:bg-popover lg:p-1.5 lg:shadow-lg"
+        className="mt-1 origin-top space-y-1 pl-3 transition-[opacity,translate,scale,display] transition-discrete duration-200 ease-out starting:-translate-y-1 starting:scale-95 starting:opacity-0 [&[hidden]]:-translate-y-1 [&[hidden]]:scale-95 [&[hidden]]:opacity-0 lg:absolute lg:top-full lg:left-0 lg:z-50 lg:min-w-44 lg:rounded-3xl lg:border lg:bg-popover lg:p-1.5 lg:shadow-lg"
       >
         {materi.map(([to, label]) => (
           <li key={to}>
@@ -92,6 +92,13 @@ export function LogoMark({ className = 'size-8' }) {
 export default function Layout() {
   const { user, logout } = useAuth()
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const sync = () => setScrolled(window.scrollY > 8)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => window.removeEventListener('scroll', sync)
+  }, [])
   const toggleRef = useRef(null)
   const navigate = useNavigate()
   const mainRef = useRef(null)
@@ -126,7 +133,7 @@ export default function Layout() {
       >
         Lewati ke konten utama
       </a>
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header className={`sticky top-0 z-40 border-b backdrop-blur transition-[background-color,border-color,box-shadow] duration-300 ${scrolled ? 'bg-background/95 shadow-md shadow-primary/10 supports-[backdrop-filter]:bg-background/85' : 'border-transparent bg-background shadow-none'}`}>
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
           <Link to="/" onClick={close} className={`flex min-h-11 items-center gap-2.5 rounded-lg pr-1 ${focus}`}>
             <LogoMark />
@@ -142,12 +149,15 @@ export default function Layout() {
             aria-label={open ? 'Tutup menu' : 'Buka menu'}
             onClick={() => setOpen(!open)}
           >
-            {open ? <X /> : <Menu />}
+            <span aria-hidden="true" className="relative block size-4 *:absolute *:inset-0 *:transition-[opacity,rotate,scale] *:duration-300">
+              <Menu className={open ? 'scale-50 rotate-90 opacity-0' : ''} />
+              <X className={open ? '' : 'scale-50 -rotate-90 opacity-0'} />
+            </span>
           </Button>
           <nav
             id="menu-utama"
             aria-label="Menu utama"
-            className={`${open ? 'flex' : 'hidden'} absolute left-0 right-0 top-full z-40 flex-col gap-1 border-b bg-background p-3 shadow-lg lg:static lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+            className={`${open ? 'flex max-lg:*:animate-in max-lg:*:fade-in max-lg:*:slide-in-from-top-2 max-lg:*:fill-mode-both max-lg:[&>:nth-child(2)]:[animation-delay:40ms] max-lg:[&>:nth-child(3)]:[animation-delay:80ms] max-lg:[&>:nth-child(4)]:[animation-delay:120ms] max-lg:[&>:nth-child(n+5)]:[animation-delay:160ms]' : 'hidden max-lg:-translate-y-2 max-lg:opacity-0'} max-lg:transition-[opacity,translate,display] max-lg:transition-discrete max-lg:duration-200 max-lg:starting:-translate-y-2 max-lg:starting:opacity-0 absolute left-0 right-0 top-full z-40 flex-col gap-1 border-b bg-background p-3 shadow-lg lg:static lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
           >
             <NavLink to="/" end onClick={close} className={item}>Beranda</NavLink>
             <MateriMenu onNavigate={close} />

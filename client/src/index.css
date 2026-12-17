@@ -70,7 +70,12 @@
 
 /* Kartu yang bisa diklik: naik sedikit saat hover. Shadow lewat --tw-shadow agar ring Card tetap ada. */
 @utility hover-lift {
-  transition: translate 200ms ease, box-shadow 200ms ease;
+  transition: translate 200ms ease, scale 200ms ease, box-shadow 200ms ease;
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.98;
+    }
+  }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     &:hover {
       translate: 0 -2px;

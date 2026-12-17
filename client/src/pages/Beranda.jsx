@@ -9,6 +9,7 @@ import { DWELL, SCRUB, scrollToSim } from '@/landing/progress.js'
 const HEADER = 65 // h-16 + border di Layout
 const T = 6
 const ring = 'rounded-lg outline-none focus-visible:ring-3'
+const enter = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:[--tw-animation-duration:700ms] motion-safe:fill-mode-both'
 
 function useMedia(query) {
   const [on, setOn] = useState(() => !!window.matchMedia?.(query).matches)
@@ -45,7 +46,7 @@ function useScrollSim(ref, enabled) {
   return state
 }
 
-function Reveal({ children, instant, className = '', ...props }) {
+function Reveal({ as: Tag = 'section', children, instant, className = '', ...props }) {
   const ref = useRef(null)
   const [seen, setSeen] = useState(() => !window.IntersectionObserver)
   const shown = seen || instant
@@ -59,21 +60,22 @@ function Reveal({ children, instant, className = '', ...props }) {
     return () => io.disconnect()
   }, [shown])
   return (
-    <section ref={ref} data-shown={shown} className={`group/reveal ${className}`} {...props}>
+    <Tag ref={ref} data-shown={shown} className={`group/reveal ${className}`} {...props}>
       {children}
-    </section>
+    </Tag>
   )
 }
 
 const rise = (i) => ({
-  className: 'transition-[opacity,translate] duration-500 ease-out group-data-[shown=false]/reveal:translate-y-6 group-data-[shown=false]/reveal:opacity-0',
-  style: { transitionDelay: `${i * 120}ms` },
+  className: 'transition-[opacity,translate] duration-500 ease-out md:delay-(--delay) group-data-[shown=false]/reveal:translate-y-6 group-data-[shown=false]/reveal:opacity-0',
+  style: { '--delay': `${i * 120}ms` },
 })
 
 // Dekorasi hero: lintasan parabola dengan jejak benda, buatan sendiri.
 function Lintasan() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/5 w-full md:h-[30%]">
+    <div aria-hidden="true" className="pointer-events-none relative mt-4 w-full max-w-6xl flex-1">
+    <svg viewBox="0 70 1200 250" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 size-full motion-safe:animate-in motion-safe:fade-in motion-safe:[--tw-animation-duration:1s]">
       <path d="M40 310Q600 -30 1090 190" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" />
       {[[0.06, 7], [0.2, 10], [0.36, 13], [0.64, 17], [0.82, 21]].map(([u, r]) => (
         <circle key={u} cx={(1 - u) ** 2 * 40 + 2 * u * (1 - u) * 600 + u * u * 1090} cy={(1 - u) ** 2 * 310 - 60 * u * (1 - u) + u * u * 190} r={r} fill="#fff" fillOpacity={0.08 + u * 0.18} />
@@ -81,6 +83,7 @@ function Lintasan() {
       <circle cx="1090" cy="190" r="56" fill="var(--orange)" fillOpacity=".18" />
       <circle cx="1090" cy="190" r="28" fill="var(--orange)" />
     </svg>
+    </div>
   )
 }
 
@@ -114,18 +117,20 @@ export default function Beranda() {
   const hero = (
     <div className={`isolate flex flex-col items-center justify-center bg-primary-deep px-2 py-10 text-center text-primary-foreground [border-image:radial-gradient(90%_120%_at_50%_0%,var(--primary),var(--primary-deep)_78%)_fill_0//0_100vw] [clip-path:inset(0_-100vmax)] ${pin ? 'absolute inset-x-0 top-0 z-10' : 'relative'}`}
       style={{ [pin ? 'height' : 'minHeight']: `calc(${stage})` }}>
-      <Lintasan />
-      <h1 className="max-w-5xl text-[3.25rem]! leading-[0.98]! tracking-tight! sm:text-7xl! lg:text-[clamp(4.5rem,13dvh,7rem)]!">
+      {/* pengganjal atas = ruang vektor di bawah, jadi teks tetap di tengah */}
+      <div aria-hidden="true" className="flex-1" />
+      <h1 className={`${enter} max-w-5xl text-[3.25rem]! leading-[0.98]! tracking-tight! sm:text-7xl! lg:text-[clamp(4.5rem,13dvh,7rem)]!`}>
         Geser angkanya, lihat geraknya.
       </h1>
-      <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty md:text-xl">
+      <p className={`${enter} mt-6 max-w-xl text-lg leading-relaxed text-pretty [animation-delay:120ms] md:text-xl`}>
         Lab Gerak itu tempat belajar fisika SMA: GLB, GLBB, dan gerak parabola.
         Baca materinya, mainin simulasinya, terus uji diri di kuis.
       </p>
-      <a href="#coba" className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-background px-7 py-2 font-semibold text-primary shadow-lg outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-white/70">
+      <a href="#coba" className={`${enter} mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-background px-7 py-2 font-semibold text-primary shadow-lg outline-none transition-[background-color,scale] [animation-delay:240ms] hover:bg-accent focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]`}>
         {pin ? 'Scroll ke bawah' : 'Coba simulasinya'}
         <ChevronDown aria-hidden="true" className="size-5 motion-safe:animate-bounce" />
       </a>
+      <Lintasan />
     </div>
   )
 
@@ -159,14 +164,17 @@ export default function Beranda() {
         </>
       )}
 
-      <Reveal instant={reduced} aria-labelledby="cara" className="py-16 md:py-24">
-        <div {...rise(0)}>
-          <h2 id="cara" className="text-center text-4xl! text-primary md:text-6xl!">Cara belajarnya</h2>
-        </div>
+      <section aria-labelledby="cara" className="py-16 md:py-24">
+        <Reveal as="div" instant={reduced}>
+          <div {...rise(0)}>
+            <h2 id="cara" className="text-center text-4xl! text-primary md:text-6xl!">Cara belajarnya</h2>
+          </div>
+        </Reveal>
         <ol className="mt-10 grid gap-5 md:mt-14 md:grid-cols-3">
           {steps(user).map(([Icon, title, text, to, label], i) => (
-            <li key={title} {...rise(i + 1)}>
-              <div className={`flex h-full flex-col items-start rounded-3xl p-7 lg:p-8 ${['bg-tint-blue', 'bg-tint-violet', 'bg-tint-amber'][i]}`}>
+            <Reveal as="li" key={title} instant={reduced}>
+              <div className={`h-full ${rise(i + 1).className}`} style={rise(i + 1).style}>
+              <div className={`flex h-full flex-col items-start rounded-3xl p-7 transition-[scale] duration-200 motion-safe:active:scale-[0.98] lg:p-8 ${['bg-tint-blue', 'bg-tint-violet', 'bg-tint-amber'][i]}`}>
                 <span className="grid size-16 place-items-center rounded-full bg-background text-primary shadow-md shadow-primary/10">
                   <Icon aria-hidden="true" className="size-8" strokeWidth={1.75} />
                 </span>
@@ -176,10 +184,11 @@ export default function Beranda() {
                   {label} <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
               </div>
-            </li>
+              </div>
+            </Reveal>
           ))}
         </ol>
-      </Reveal>
+      </section>
 
       <Reveal instant={reduced} aria-labelledby="ajakan" className="relative isolate mb-4 overflow-hidden rounded-3xl bg-primary-deep px-6 py-20 text-center text-primary-foreground md:py-28">
         {/* opasitas 25% di atas primary-deep: garis putih foto pun tetap AA untuk teks putih */}
