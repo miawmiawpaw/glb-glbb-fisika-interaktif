@@ -38,6 +38,51 @@ it('kuis: menit dikirim sebagai detik, tanpa kelas = null', async () => {
   expect(await putBody(f)).toMatchObject({ timeLimitSec: 750, classId: null, questionIds: [7] })
 })
 
+it('form kotor: pindah tab dan kembali minta konfirmasi', async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  show('materi', { 'GET /api/teacher/materials': res([]) })
+  fireEvent.click(await screen.findByRole('button', { name: 'Materi baru' }))
+  fireEvent.change(screen.getByLabelText('Judul'), { target: { value: 'Draf' } })
+  fireEvent.mouseDown(screen.getByRole('tab', { name: 'Kuis' }), { button: 0 })
+  fireEvent.click(screen.getByRole('button', { name: 'Kembali ke daftar' }))
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(screen.getByLabelText('Judul').value).toBe('Draf')
+  fireEvent.click(screen.getByRole('button', { name: 'Tambah bagian' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Hapus bagian 2' }))
+  expect(screen.getByRole('button', { name: 'Hapus bagian 2' })).toBeTruthy()
+  confirm.mockReturnValue(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Kembali ke daftar' }))
+  expect(await screen.findByRole('button', { name: 'Materi baru' })).toBeTruthy()
+})
+
+it('kuis: kesempatan/ketuntasan kosong tidak terkirim', async () => {
+  const quiz = { id: 3, topicId: 1, topicSlug: 'glb', title: 'Kuis GLB', timeLimitSec: 900, maxAttempts: 3, passScore: 75, shuffle: false, classId: null, questionIds: [7] }
+  const f = show('kuis', { 'GET /api/teacher/quizzes': res([quiz]), 'GET /api/classes': res([]) })
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit Kuis GLB' }))
+  fireEvent.change(screen.getByLabelText('Kesempatan'), { target: { value: '' } })
+  fireEvent.change(screen.getByLabelText('Ketuntasan'), { target: { value: '' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }))
+  expect(await screen.findByText('Kesempatan wajib diisi (1-10).')).toBeTruthy()
+  expect(screen.getByText('Ketuntasan wajib diisi (0-100).')).toBeTruthy()
+  expect(f.mock.calls.some(([, o]) => o?.method === 'PUT')).toBe(false)
+})
+
+it('kuis: kelas guru lain tidak melebar ke semua siswa tanpa konfirmasi', async () => {
+  Element.prototype.scrollIntoView = () => {}
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const quiz = { id: 3, topicId: 1, topicSlug: 'glb', title: 'Kuis GLB', timeLimitSec: 900, maxAttempts: 3, passScore: 75, shuffle: false, classId: 99, questionIds: [7] }
+  const f = show('kuis', { 'GET /api/teacher/quizzes': res([quiz]), 'GET /api/classes': res([]), 'PUT /api/teacher/quizzes/3': res({ id: 3 }) })
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit Kuis GLB' }))
+  fireEvent.keyDown(screen.getByRole('combobox', { name: 'Untuk kelas (opsional)' }), { key: 'Enter' })
+  fireEvent.keyDown(await screen.findByRole('option', { name: 'Semua siswa' }), { key: 'Enter' })
+  fireEvent.click(await screen.findByRole('button', { name: 'Simpan perubahan' }))
+  expect(confirm).toHaveBeenCalledOnce()
+  expect(f.mock.calls.some(([, o]) => o?.method === 'PUT')).toBe(false)
+  confirm.mockReturnValue(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan perubahan' }))
+  expect((await putBody(f)).classId).toBe(null)
+})
+
 it('kelas: hapus 409 menampilkan pesan server', async () => {
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   show('kelas', {

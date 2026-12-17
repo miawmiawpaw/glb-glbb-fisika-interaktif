@@ -5,6 +5,7 @@ import KelasTab from '@/guru/KelasTab.jsx'
 import KuisTab from '@/guru/KuisTab.jsx'
 import MateriTab from '@/guru/MateriTab.jsx'
 import SoalTab from '@/guru/SoalTab.jsx'
+import { leaveOk } from '@/guru/ui.jsx'
 
 const tabs = [['materi', 'Materi', MateriTab], ['soal', 'Bank soal', SoalTab], ['kuis', 'Kuis', KuisTab], ['kelas', 'Kelas', KelasTab]]
 
@@ -17,7 +18,7 @@ export default function Guru() {
         <p className={eyebrow}>Guru · Lab Gerak</p>
         <h1 className={h1}>Dasbor Guru</h1>
       </div>
-      <Tabs value={tab} onValueChange={(t) => setQuery({ tab: t }, { replace: true })} className="gap-6">
+      <Tabs value={tab} activationMode="manual" onValueChange={(t) => (!document.querySelector('form[data-dirty]') || leaveOk()) && setQuery({ tab: t }, { replace: true })} className="gap-6">
         <TabsList className="w-full max-w-lg">
           {tabs.map(([id, label]) => <TabsTrigger key={id} value={id} className="min-w-0 px-1">{label}</TabsTrigger>)}
         </TabsList>

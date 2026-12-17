@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Status } from '@/content/shared.jsx'
-import { Choice, ErrorAlert, TextArea, row, useAction, useList, useTopics } from './ui.jsx'
+import { Choice, ErrorAlert, TextArea, leaveOk, row, useAction, useDirty, useList, useTopics } from './ui.jsx'
 
 // api() hanya mengirim JSON, jadi multipart memakai fetch sendiri.
 export async function uploadFile(file) {
@@ -73,6 +73,7 @@ function Form({ initial, done }) {
   const [topicId, setTopicId] = useState(initial.topicId ? String(initial.topicId) : '')
   const [sections, setSections] = useState(() => initial.sections.map(keyed))
   const [preview, setPreview] = useState(false)
+  const dirty = useDirty({ title, topicId, sections })
   const { error, busy, run, fields } = useAction()
   const patch = (key, f) => setSections((all) => all.map((s) => (s.key === key ? f(s) : s)))
   const patchMedia = (key, url, v) => patch(key, (s) => ({ ...s, media: s.media.map((m) => (m.url === url ? { ...m, ...v } : m)) }))
@@ -89,8 +90,8 @@ function Form({ initial, done }) {
   }
 
   return (
-    <form onSubmit={save} noValidate className="space-y-6">
-      <Button type="button" variant="ghost" onClick={done}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
+    <form onSubmit={save} data-dirty={dirty || undefined} noValidate className="space-y-6">
+      <Button type="button" variant="ghost" onClick={() => (!dirty || leaveOk()) && done()}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
       <h2 className="text-xl font-bold text-primary">{initial.id ? 'Edit materi' : 'Materi baru'}</h2>
       {initial.status === 'published' && <p className="text-sm text-muted-foreground">Materi ini sudah terbit: perubahan langsung terlihat oleh siswa setelah disimpan.</p>}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -135,7 +136,7 @@ function Form({ initial, done }) {
                 patch(s.key, (x) => ({ ...x, media: [...x.media, { type, url, alt: '' }] }))
               })} />
             {sections.length > 1 && (
-              <Button type="button" variant="outline" onClick={() => setSections(sections.filter((x) => x.key !== s.key))}>Hapus bagian {i + 1}</Button>
+              <Button type="button" variant="outline" onClick={() => window.confirm(`Hapus bagian ${i + 1} beserta isi dan medianya?`) && setSections(sections.filter((x) => x.key !== s.key))}>Hapus bagian {i + 1}</Button>
             )}
           </div>
           <p className="text-xs text-muted-foreground">JPG, PNG, MP3, atau MP4. Maksimal 50 MB.</p>

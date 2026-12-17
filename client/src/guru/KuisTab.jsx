@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react'
-import { api } from '@/api.js'
+import { api, ApiError } from '@/api.js'
 import { Field, FieldError } from '@/auth/AuthShell.jsx'
 import { Button } from '@/components/ui/button'
 import { Status } from '@/content/shared.jsx'
-import { Choice, ErrorAlert, box, check, row, useAction, useList, useTopics } from './ui.jsx'
+import { Choice, ErrorAlert, box, check, leaveOk, row, useAction, useDirty, useList, useTopics } from './ui.jsx'
 
 function Form({ initial, classes, done }) {
   const topics = useTopics()
@@ -21,10 +21,18 @@ function Form({ initial, classes, done }) {
   }))
   const set = (k) => (x) => setV((o) => ({ ...o, [k]: x?.target ? x.target.value : x }))
   const { error, busy, run, fields } = useAction()
+  const dirty = useDirty(v)
 
   const save = (e) => {
     e.preventDefault()
+    const foreign = initial.classId && !classes.some((c) => c.id === initial.classId)
+    if (foreign && v.classId === 'none' && !window.confirm('Kuis ini milik kelas guru lain. Jika disimpan sebagai "Semua siswa", kuis akan terlihat oleh semua siswa. Lanjutkan?')) return
     run(async () => {
+      // Kosong akan diam-diam diganti default oleh server (3 / 75).
+      const empty = {}
+      if (!v.maxAttempts.trim()) empty.maxAttempts = 'Kesempatan wajib diisi (1-10).'
+      if (!v.passScore.trim()) empty.passScore = 'Ketuntasan wajib diisi (0-100).'
+      if (Object.keys(empty).length) throw new ApiError(400, 'Data tidak valid. Periksa kolom yang ditandai.', empty)
       const { minutes, ...rest } = v
       // NaN menjadi null di JSON -> server menolak dengan pesan batas waktu.
       await api(initial.id ? `/teacher/quizzes/${initial.id}` : '/teacher/quizzes', {
@@ -37,8 +45,8 @@ function Form({ initial, classes, done }) {
   const toggle = (id) => set('questionIds')(v.questionIds.includes(id) ? v.questionIds.filter((x) => x !== id) : [...v.questionIds, id])
 
   return (
-    <form onSubmit={save} noValidate className="max-w-xl space-y-6">
-      <Button type="button" variant="ghost" onClick={done}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
+    <form onSubmit={save} data-dirty={dirty || undefined} noValidate className="max-w-xl space-y-6">
+      <Button type="button" variant="ghost" onClick={() => (!dirty || leaveOk()) && done()}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
       <h2 className="text-xl font-bold text-primary">{initial.id ? 'Edit kuis' : 'Kuis baru'}</h2>
       <Field name="title" label="Judul kuis" value={v.title} onChange={set('title')} maxLength={160} error={fields.title} hint="3–160 karakter." />
       <Choice id="topicId" label="Topik" value={v.topicId} onChange={set('topicId')} options={topics} error={fields.topicId} />

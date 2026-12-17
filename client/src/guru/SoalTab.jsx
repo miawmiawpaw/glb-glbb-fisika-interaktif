@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Status, topics as slugs } from '@/content/shared.jsx'
-import { Choice, ErrorAlert, TextArea, box, row, useAction, useList, useTopics } from './ui.jsx'
+import { Choice, ErrorAlert, TextArea, box, leaveOk, row, useAction, useDirty, useList, useTopics } from './ui.jsx'
 
 const types = [['mc', 'Pilihan ganda'], ['numeric', 'Isian angka']]
 const comma = (s) => String(s).replace('.', ',')
@@ -25,6 +25,7 @@ function Form({ initial, done }) {
   const set = (k) => (x) => setV((o) => ({ ...o, [k]: x?.target ? x.target.value : x }))
   const { error, busy, run, fields } = useAction()
   const mc = v.type === 'mc'
+  const dirty = useDirty(v)
 
   const save = (e) => {
     e.preventDefault()
@@ -39,8 +40,8 @@ function Form({ initial, done }) {
   const nextId = () => [...'abcdef'].find((c) => !v.options.some((o) => o.id === c))
 
   return (
-    <form onSubmit={save} noValidate className="max-w-xl space-y-6">
-      <Button type="button" variant="ghost" onClick={done}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
+    <form onSubmit={save} data-dirty={dirty || undefined} noValidate className="max-w-xl space-y-6">
+      <Button type="button" variant="ghost" onClick={() => (!dirty || leaveOk()) && done()}><ArrowLeft data-icon="inline-start" /> Kembali ke daftar</Button>
       <h2 className="text-xl font-bold text-primary">{initial.id ? 'Edit soal' : 'Soal baru'}</h2>
       {initial.usedInAttempts && <p className="text-sm text-muted-foreground">Soal ini sudah pernah dikerjakan siswa. Menyimpan akan membuat versi baru; riwayat dan nilai lama tidak berubah.</p>}
       <Choice id="topicId" label="Topik" value={v.topicId} onChange={set('topicId')} options={topics} error={fields.topicId} />

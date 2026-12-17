@@ -35,6 +35,13 @@ export function useAction() {
   return { error, busy, run, fields: error?.fields ?? {} }
 }
 
+export function useDirty(value) {
+  const [initial] = useState(() => JSON.stringify(value))
+  return JSON.stringify(value) !== initial
+}
+
+export const leaveOk = () => window.confirm('Perubahan belum disimpan akan hilang. Lanjutkan?')
+
 export function ErrorAlert({ error }) {
   return error ? (
     <Alert variant="destructive">
