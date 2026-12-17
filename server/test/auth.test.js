@@ -72,6 +72,12 @@ describe('login', () => {
     expect(r.status).toBe(423);
     expect(r.body.error).toContain('Coba lagi dalam 15 menit');
   });
+  it('10 tebakan salah paralel tetap mengunci akun', async () => {
+    const rs = await Promise.all(Array.from({ length: 10 }, () => login('admin@glb.test', 'salah-salah')));
+    expect(rs.every((r) => r.status === 401 || r.status === 423)).toBe(true);
+    const r = await login('admin@glb.test', 'Password123');
+    expect(r.status).toBe(423);
+  });
   it('email tak dikenal -> 401', async () => {
     expect((await login('nobody@x.test', 'Password123')).status).toBe(401);
   });

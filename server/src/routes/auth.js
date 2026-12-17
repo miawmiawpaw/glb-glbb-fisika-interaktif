@@ -69,13 +69,11 @@ router.post('/verify', wrap(async (req, res) => {
 
 router.post('/login', wrap(async (req, res) => {
   const email = str(req.body.email).toLowerCase(), password = typeof req.body.password === 'string' ? req.body.password : '';
-  const [u] = await query('SELECT *, (locked_until IS NOT NULL AND locked_until > NOW()) AS locked, (locked_until IS NOT NULL AND locked_until <= NOW()) AS lock_expired FROM users WHERE email=?', [email]);
+  const [u] = await query('SELECT *, (locked_until IS NOT NULL AND locked_until > NOW()) AS locked FROM users WHERE email=?', [email]);
   if (u?.locked) throw new HttpError(423, 'Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.');
   if (!u || !(await bcrypt.compare(password, u.password_hash))) {
-    if (u) {
-      const fails = (u.lock_expired ? 0 : u.failed_logins) + 1;
-      await query('UPDATE users SET failed_logins=?, locked_until=' + (fails >= 5 ? 'NOW() + INTERVAL 15 MINUTE' : 'NULL') + ' WHERE id=?', [fails, u.id]);
-    }
+    // Atomik di SQL (SET dievaluasi kiri ke kanan): tebakan paralel tidak bisa melewati kunci.
+    if (u) await query('UPDATE users SET failed_logins = IF(locked_until IS NOT NULL AND locked_until <= NOW(), 1, failed_logins + 1), locked_until = IF(failed_logins >= 5, NOW() + INTERVAL 15 MINUTE, NULL) WHERE id=? AND (locked_until IS NULL OR locked_until <= NOW())', [u.id]);
     throw new HttpError(401, 'Email atau kata sandi salah.');
   }
   if (!u.is_verified) throw new HttpError(403, 'Akun belum diverifikasi. Cek email Anda.');
