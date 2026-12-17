@@ -9,6 +9,7 @@ import teacherRoutes from './routes/teacher.js';
 import questionRoutes from './routes/questions.js';
 import classRoutes from './routes/classes.js';
 import adminRoutes from './routes/admin.js';
+import progressRoutes from './routes/progress.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 const app = express();
@@ -23,6 +24,7 @@ app.use('/api', contentRoutes);
 app.use('/api', teacherRoutes);
 app.use('/api', questionRoutes);
 app.use('/api', classRoutes);
+app.use('/api', progressRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
