@@ -18,14 +18,14 @@ const xGlbb = (t) => v0 * t + 0.5 * a * t * t
 const vGlbb = (t) => v0 + a * t
 const xGlb = (t) => v0 * t
 
-function Field({ id, name, sym, unit, value, hint }) {
+function Field({ id, name, sym, unit, value, hint, signed }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold">
         {name} <span className="font-mono font-medium text-primary">({sym})</span>
       </Label>
       <div className="relative">
-        <Input id={id} inputMode="decimal" defaultValue={value} aria-describedby={`${id}-hint`} className="pr-16 font-mono tabular-nums" />
+        <Input id={id} inputMode={signed ? 'text' : 'decimal'} defaultValue={value} aria-describedby={`${id}-hint`} className="pr-16 font-mono tabular-nums" />
         <span className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-center rounded-r-lg border-l bg-muted font-mono text-xs text-muted-foreground">{unit}</span>
       </div>
       <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>
@@ -66,9 +66,9 @@ function Controls() {
         </fieldset>
 
         <div className="space-y-4">
-          <Field id="x0" name="Posisi awal" sym="x₀" unit="m" value="0" hint="−1.000 sampai 1.000" />
-          <Field id="v0" name="Kecepatan awal" sym="v₀" unit="m/s" value="30" hint="−100 sampai 100" />
-          <Field id="a" name="Percepatan" sym="a" unit="m/s²" value="−0,125" hint="−50 sampai 50. Negatif = melambat" />
+          <Field signed id="x0" name="Posisi awal" sym="x₀" unit="m" value="0" hint="−1.000 sampai 1.000" />
+          <Field signed id="v0" name="Kecepatan awal" sym="v₀" unit="m/s" value="30" hint="−100 sampai 100" />
+          <Field signed id="a" name="Percepatan" sym="a" unit="m/s²" value="−0,125" hint="−50 sampai 50. Negatif = melambat" />
           <Field id="t" name="Waktu" sym="t" unit="s" value="240" hint="Lebih dari 0, maksimal 3.600" />
         </div>
 
@@ -127,7 +127,7 @@ function Track() {
           </defs>
           <rect x={pad - 8} y={146} width={w - pad * 2 + 16} height={6} rx={3} fill={palette.axis} fillOpacity=".25" />
           {(w < 520 ? [0, 1200, 2400, 3600] : [0, 600, 1200, 1800, 2400, 3000, 3600]).map((x) => (
-            <g key={x} className="font-mono text-[11px]">
+            <g key={x} className="font-mono text-xs">
               <line x1={X(x)} x2={X(x)} y1={156} y2={164} stroke={palette.axis} />
               <text x={X(x)} y={178} textAnchor="middle" fill={palette.axis}>{fmt(x)}{x === 3600 ? ' m' : ''}</text>
             </g>
@@ -155,7 +155,7 @@ const rows = [0, 30, 60, 90, 120, 150, 180, 210, 240]
 function Steps() {
   const block = 'rounded-lg border bg-background p-3'
   const head = 'mb-1.5 flex items-center gap-2 text-xs font-bold tracking-wide text-muted-foreground uppercase'
-  const n = (i) => <span className="flex size-5 items-center justify-center rounded-full bg-primary font-mono text-[11px] text-primary-foreground">{i}</span>
+  const n = (i) => <span className="flex size-5 items-center justify-center rounded-full bg-primary font-mono text-xs text-primary-foreground">{i}</span>
   return (
     <Card>
       <CardHeader>

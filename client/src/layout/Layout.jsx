@@ -41,7 +41,7 @@ export default function Layout() {
   const navigate = useNavigate()
   const close = () => setOpen(false)
   const item = ({ isActive }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${focus} ${
+    `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
       isActive ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
     }`
 
@@ -67,7 +67,7 @@ export default function Layout() {
       </a>
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
-          <Link to="/" onClick={close} className={`flex items-center gap-2.5 rounded-lg pr-1 ${focus}`}>
+          <Link to="/" onClick={close} className={`flex min-h-11 items-center gap-2.5 rounded-lg pr-1 ${focus}`}>
             <LogoMark />
             <span className="text-lg font-extrabold tracking-tight text-primary">Lab Gerak</span>
           </Link>
@@ -127,8 +127,8 @@ export default function Layout() {
             Lab Gerak — belajar GLB &amp; GLBB untuk SMA
           </p>
           <div className="flex flex-wrap gap-4">
-            <Link to="/privasi" className={`rounded underline underline-offset-4 hover:text-foreground ${focus}`}>Kebijakan Privasi</Link>
-            <Link to="/syarat" className={`rounded underline underline-offset-4 hover:text-foreground ${focus}`}>Syarat &amp; Ketentuan</Link>
+            <Link to="/privasi" className={`inline-flex min-h-11 items-center rounded underline underline-offset-4 hover:text-foreground ${focus}`}>Kebijakan Privasi</Link>
+            <Link to="/syarat" className={`inline-flex min-h-11 items-center rounded underline underline-offset-4 hover:text-foreground ${focus}`}>Syarat &amp; Ketentuan</Link>
           </div>
         </div>
       </footer>

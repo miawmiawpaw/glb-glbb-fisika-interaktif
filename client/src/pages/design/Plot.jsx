@@ -37,7 +37,7 @@ export default function Plot({ title, height = 200, xMax, yMin = 0, yMax, xTicks
   return (
     <div ref={ref} className="w-full">
       {w > 0 && (
-        <svg width={w} height={height} role="img" aria-label={title} className="block overflow-visible font-mono text-[11px]">
+        <svg width={w} height={height} role="img" aria-label={title} className="block overflow-visible font-mono text-xs">
           {/* sumbu */}
           {yTicks.map((v) => (
             <g key={v}>
@@ -62,7 +62,7 @@ export default function Plot({ title, height = 200, xMax, yMin = 0, yMax, xTicks
             return (
               <g key={s.label}>
                 <path d={path(s.fn)} fill="none" stroke={s.color ?? palette.glbb.color} strokeWidth={2.5} strokeDasharray={s.dash?.join(' ')} strokeLinecap="round" />
-                <text x={X(xMax) + 8} y={Y(end) + (s.dy ?? 0)} dy="0.32em" fill={s.color ?? palette.glbb.color} fontWeight="700" className="font-sans text-[12px]">
+                <text x={X(xMax) + 8} y={Y(end) + (s.dy ?? 0)} dy="0.32em" fill={s.color ?? palette.glbb.color} fontWeight="700" stroke="#fff" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" className="font-sans text-xs">
                   {s.label}
                 </text>
                 {cursor != null && s.current && (
@@ -74,7 +74,7 @@ export default function Plot({ title, height = 200, xMax, yMin = 0, yMax, xTicks
           {marker && (
             <g>
               <circle cx={X(marker.t)} cy={Y(marker.y)} r={5.5} fill="#fff" stroke={palette.stop.color} strokeWidth={2.5} />
-              <text x={X(marker.t) + 10} y={Y(marker.y) - 11} dy="0.32em" fill={palette.stop.color} fontWeight="700" className="text-[12px]">
+              <text x={X(marker.t) + 10} y={Y(marker.y) - 11} dy="0.32em" fill={palette.stop.color} fontWeight="700" stroke="#fff" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" className="text-xs">
                 {marker.label}
               </text>
             </g>

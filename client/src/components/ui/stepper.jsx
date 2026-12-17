@@ -58,7 +58,7 @@ const StepperTrigger = React.forwardRef(({ asChild = false, className, children,
   if (asChild) return <div className={className}>{children}</div>
   return (
     <button ref={ref} type="button"
-      className={cn("inline-flex items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50", className)}
+      className={cn("inline-flex items-center gap-3 rounded-lg pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/80 disabled:pointer-events-none disabled:opacity-50", className)}
       aria-current={state === "active" ? "step" : undefined}
       onClick={() => setActiveStep(step)} disabled={isDisabled} {...props}>
       {children}

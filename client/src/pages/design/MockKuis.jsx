@@ -30,7 +30,7 @@ function McOptions({ q, i, value, onChange }) {
           <label
             key={k}
             htmlFor={id}
-            className="group flex cursor-pointer items-center gap-4 rounded-xl border-2 border-border bg-background px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-secondary/50 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+            className="group flex cursor-pointer items-center gap-4 rounded-xl border-2 border-border bg-background px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-secondary/50 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/80"
           >
             <input id={id} type="radio" name={`soal-${i}`} value={k} checked={value === String(k)} onChange={() => onChange(String(k))} className="peer sr-only" />
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-input font-mono text-sm font-bold text-muted-foreground peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground">
@@ -122,7 +122,7 @@ export default function MockKuis() {
                           className={cn(
                             'relative flex aspect-square items-center justify-center rounded-lg border-2 font-mono text-sm font-bold tabular-nums transition-colors',
                             answered ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background text-foreground hover:border-primary/50',
-                            i === current && 'ring-3 ring-orange ring-offset-2',
+                            i === current && 'ring-3 ring-orange-ink ring-offset-2',
                           )}
                         >
                           {i + 1}
@@ -136,7 +136,7 @@ export default function MockKuis() {
               <ul className="space-y-1.5 text-xs text-muted-foreground">
                 <li className="flex items-center gap-2"><span className="size-3.5 rounded bg-primary" aria-hidden="true" /> Sudah dijawab (bertanda centang)</li>
                 <li className="flex items-center gap-2"><span className="size-3.5 rounded border-2 border-input" aria-hidden="true" /> Belum dijawab</li>
-                <li className="flex items-center gap-2"><span className="size-3.5 rounded ring-2 ring-orange" aria-hidden="true" /> Sedang dibuka</li>
+                <li className="flex items-center gap-2"><span className="size-3.5 rounded ring-2 ring-orange-ink" aria-hidden="true" /> Sedang dibuka</li>
               </ul>
               <div className="space-y-1.5">
                 <div className="flex justify-between text-sm"><span>Terjawab</span><span className="font-mono font-bold tabular-nums">{done} / {questions.length}</span></div>

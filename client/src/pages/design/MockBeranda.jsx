@@ -176,7 +176,7 @@ export default function MockBeranda() {
             <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Penasaran kapan mobil berhenti saat mengerem?</h2>
             <p className="mt-2 text-primary-foreground/80">Masukkan kecepatan awal dan perlambatannya, lalu lihat titik <span className="font-mono">v = 0</span> di grafik.</p>
           </div>
-          <Button asChild size="lg" variant="secondary" className="bg-white text-primary hover:bg-white/90">
+          <Button asChild size="lg" variant="secondary" className="bg-white text-primary hover:bg-white/90 focus-visible:border-white focus-visible:ring-white/70">
             <Link to="/simulasi/glbb">Buka simulasi GLBB <ArrowRight data-icon="inline-end" /></Link>
           </Button>
         </div>

@@ -27,7 +27,7 @@ export default function Hero({ eyebrow, title, lede, primary, secondary, note, m
             </Button>
           )}
           {secondary && (
-            <Link to={secondary.to} className="rounded text-sm font-semibold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary">
+            <Link to={secondary.to} className="inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary">
               {secondary.label}
             </Link>
           )}

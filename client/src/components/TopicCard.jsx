@@ -32,7 +32,7 @@ export default function TopicCard({ code, title, description, formula, visual, p
       </CardContent>
       <CardFooter className="bg-transparent">
         <Button asChild variant="outline" className="w-full">
-          <Link to={to}>
+          <Link to={to} aria-label={`Mulai belajar ${title}`}>
             Mulai belajar <ArrowRight data-icon="inline-end" />
           </Link>
         </Button>
