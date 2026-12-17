@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import Materi from '@/pages/Materi.jsx'
 import Contoh from '@/pages/Contoh.jsx'
+import { AuthProvider } from '@/auth/AuthContext.jsx'
 
 vi.mock('@/sim/P5Canvas.jsx', () => ({ default: () => null }))
 
@@ -61,4 +62,27 @@ it('contoh: penyelesaian tersembunyi sampai diklik; query simulasi terisi', asyn
   expect(screen.getByText('x = 12 m')).toBeTruthy()
   expect(screen.getByText('Kecepatan dianggap tetap.')).toBeTruthy()
   expect(screen.getByRole('link', { name: /Coba di Simulasi/ }).getAttribute('href')).toBe('/simulasi/glb?x0=0&v=0.5&t=24')
+})
+
+it('materi: siswa membuka bagian terakhir (di-clamp) dan progres disimpan', async () => {
+  localStorage.setItem('token', 't')
+  localStorage.setItem('user', JSON.stringify({ role: 'siswa' }))
+  const f = vi.fn(async (path, { method }) => {
+    const body = method === 'PUT' ? {} : path.startsWith('/api/progress') ? [{ materialId: 1, lastSection: 9 }] : routes[path]
+    return { ok: true, status: 200, json: async () => body }
+  })
+  vi.stubGlobal('fetch', f)
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/materi/glb?m=1']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Routes><Route path="/materi/:slug" element={<Materi />} /></Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  )
+  await screen.findByRole('heading', { name: 'Rumus' })
+  const puts = () => f.mock.calls.filter((c) => c[1].method === 'PUT').map((c) => JSON.parse(c[1].body))
+  await waitFor(() => expect(puts()).toEqual([{ materialId: 1, lastSection: 1, completed: true }]))
+  fireEvent.click(screen.getByRole('button', { name: 'Sebelumnya' }))
+  await waitFor(() => expect(puts().at(-1)).toEqual({ materialId: 1, lastSection: 0, completed: false }))
+  localStorage.clear()
 })

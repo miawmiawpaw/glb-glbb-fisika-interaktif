@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Lightbulb, MonitorPlay, Target } from 'lucide-react'
+import { api } from '@/api.js'
+import { useAuth } from '@/auth/AuthContext.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import MotionDemo from '@/content/MotionDemo.jsx'
@@ -24,15 +26,29 @@ function Media({ type, url, alt, captions_url }) {
 export default function Materi() {
   const { slug } = useParams()
   const [query, setQuery] = useSearchParams()
-  const topic = useApi(`/topics/${slug}`)
+  const topic = useApi(`/topics/${encodeURIComponent(slug)}`)
   const list = topic.data?.materials ?? []
   const id = (list.find((m) => String(m.id) === query.get('m')) ?? list[0])?.id
   const material = useApi(id ? `/materials/${id}` : null)
-  const examples = useApi(`/examples?topic=${slug}`)
+  const examples = useApi(`/examples?topic=${encodeURIComponent(slug)}`)
+
+  const siswa = useAuth()?.user?.role === 'siswa'
+  // ?m hanya pemecah cache useApi: progres diambil ulang tiap ganti materi.
+  const progress = useApi(siswa && id ? `/progress?m=${id}` : null)
+  const saved = progress.data?.find((p) => p.materialId === id)?.lastSection ?? 0
+  const ready = !siswa || progress.data || progress.error
 
   const sections = material.data?.sections ?? []
-  const i = Math.min(Math.max((parseInt(query.get('bagian'), 10) || 1) - 1, 0), Math.max(sections.length - 1, 0))
+  const asked = query.has('bagian') ? (parseInt(query.get('bagian'), 10) || 1) - 1 : saved
+  const i = Math.min(Math.max(asked, 0), Math.max(sections.length - 1, 0))
   const section = sections[i]
+  // Jangan menimpa progres tersimpan dengan bagian 1 bila progresnya gagal dimuat.
+  const track = siswa && section && (progress.data || query.has('bagian'))
+  const count = sections.length
+  useEffect(() => {
+    if (!track) return
+    api('/progress', { method: 'PUT', body: { materialId: id, lastSection: i, completed: i === count - 1 } }).catch(() => {})
+  }, [track, id, i, count])
   const heading = useRef(null)
   const moved = useRef(false)
   useEffect(() => {
@@ -96,7 +112,7 @@ export default function Materi() {
         <div className="min-w-0 space-y-6">
           {!list.length ? (
             <p className="text-sm text-muted-foreground">Belum ada materi untuk topik ini.</p>
-          ) : !material.data ? (
+          ) : !material.data || !ready ? (
             <Status error={material.error} />
           ) : section ? (
             <>

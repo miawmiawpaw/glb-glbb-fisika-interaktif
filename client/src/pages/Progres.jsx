@@ -161,7 +161,7 @@ export default function Progres() {
                           {m.completedAt ? <><CheckCircle2 className="size-3.5 text-success" aria-hidden="true" /> Selesai</> : ` Terakhir di bagian ${m.lastSection + 1}`}
                         </p>
                       </div>
-                      <Link to={`/materi/${m.topicSlug}`} className={link} aria-label={`${m.completedAt ? 'Buka lagi' : 'Lanjutkan'} ${m.title}`}>{m.completedAt ? 'Buka lagi' : 'Lanjutkan'}</Link>
+                      <Link to={`/materi/${m.topicSlug}?m=${m.materialId}`} className={link} aria-label={`${m.completedAt ? 'Buka lagi' : 'Lanjutkan'} ${m.title}`}>{m.completedAt ? 'Buka lagi' : 'Lanjutkan'}</Link>
                     </li>
                   ))}
                 </ul>

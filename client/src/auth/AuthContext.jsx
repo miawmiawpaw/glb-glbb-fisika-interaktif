@@ -14,21 +14,29 @@ function readUser() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readUser)
+  const [expired, setExpired] = useState(false)
   const login = useCallback((token, u) => {
+    setExpired(false)
     localStorage.setItem('token', token)
     localStorage.setItem('user', JSON.stringify(u))
     setUser(u)
   }, [])
-  const logout = useCallback(() => {
+  const clear = useCallback((byExpiry) => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
+    setExpired(byExpiry)
     setUser(null)
   }, [])
+  const logout = useCallback(() => {
+    sessionStorage.removeItem('resumeAttempt')
+    clear(false)
+  }, [clear])
   useEffect(() => {
-    window.addEventListener('auth:expired', logout)
-    return () => window.removeEventListener('auth:expired', logout)
-  }, [logout])
-  const value = useMemo(() => ({ user, login, logout }), [user, login, logout])
+    const onExpired = () => clear(true)
+    window.addEventListener('auth:expired', onExpired)
+    return () => window.removeEventListener('auth:expired', onExpired)
+  }, [clear])
+  const value = useMemo(() => ({ user, expired, login, logout }), [user, expired, login, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

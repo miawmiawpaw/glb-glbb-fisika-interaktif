@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CheckCircle2, XCircle } from 'lucide-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -12,7 +13,8 @@ function show(r, value) {
   return k < 0 ? String(value) : `${letter(k)}. ${r.options[k].text}`
 }
 
-export default function Result({ data }) {
+export default function Result({ data, unsent = {} }) {
+  const late = data.results.flatMap((r, i) => (r.questionId in unsent ? [[i + 1, r]] : []))
   const correct = data.results.filter((r) => r.isCorrect).length
   const Icon = data.passed ? CheckCircle2 : XCircle
   return (
@@ -37,6 +39,18 @@ export default function Result({ data }) {
           </div>
         </CardContent>
       </Card>
+      {late.length > 0 && (
+        <Alert role="alert">
+          <AlertDescription>
+            <p className="font-semibold">Jawaban ini tidak sempat terkirim sebelum kuis dinilai, jadi tidak ikut dihitung. Salinannya masih tersimpan di perangkat ini.</p>
+            <ul className="mt-2 space-y-1">
+              {late.map(([n, r]) => (
+                <li key={r.questionId}>Soal {n}: <span className="font-medium break-words">{show(r, unsent[r.questionId])}</span></li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
       <section className="space-y-5" aria-labelledby="pembahasan">
         <h2 id="pembahasan" className="text-xl font-bold text-primary">Jawaban & pembahasan</h2>
         {data.results.map((r, i) => (

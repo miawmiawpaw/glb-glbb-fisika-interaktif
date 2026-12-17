@@ -77,4 +77,65 @@ describe('pengerjaan kuis', () => {
     show()
     expect((await screen.findByLabelText('Jawaban')).value).toBe('42')
   })
+
+  it('409 (sudah difinalisasi): jawaban yang tidak sempat terkirim disimpan dan ditampilkan', async () => {
+    vi.useFakeTimers()
+    let done = false
+    const result = {
+      ...view, submittedAt: '2026-12-17T12:10:06.000Z', score: 0, passScore: 75, passed: false,
+      results: [{ questionId: 3, type: 'numeric', prompt: 'Berapa jaraknya?', options: [], answer: null, correctAnswer: '9', isCorrect: false, explanation: '-' }],
+    }
+    vi.stubGlobal('fetch', vi.fn(async (url, { method }) => {
+      if (method === 'PUT') {
+        done = true
+        return res(409, { error: 'Waktu habis. Jawaban sudah dinilai otomatis.' })
+      }
+      return res(200, url === '/api/quizzes' ? [] : done ? result : view)
+    }))
+    show()
+    await act(() => vi.advanceTimersByTimeAsync(50))
+    fireEvent.change(screen.getByLabelText('Jawaban'), { target: { value: '12,5' } })
+    await act(() => vi.advanceTimersByTimeAsync(15100))
+    expect(screen.getByText(/tidak sempat terkirim/)).toBeTruthy()
+    expect(screen.getByText('12,5')).toBeTruthy()
+    expect(localStorage.getItem('attempt:7')).toBe('{"3":"12,5"}')
+  })
+
+  it('cadangan yang sama dengan jawaban di server dihapus setelah dinilai', async () => {
+    localStorage.setItem('attempt:7', '{"3":"9"}')
+    vi.stubGlobal('fetch', vi.fn(async () => res(200, {
+      ...view, submittedAt: '2026-12-17T12:05:00.000Z', score: 100, passScore: 75, passed: true,
+      results: [{ questionId: 3, type: 'numeric', prompt: 'x', options: [], answer: '9', correctAnswer: '9', isCorrect: true, explanation: '-' }],
+    })))
+    show()
+    await screen.findByText('Tuntas')
+    expect(localStorage.getItem('attempt:7')).toBeNull()
+    expect(screen.queryByText(/tidak sempat terkirim/)).toBeNull()
+  })
+
+  it('submit manual gagal: pesan minta klik Kumpulkan lagi', async () => {
+    serve(() => {
+      throw new TypeError('Failed to fetch')
+    })
+    localStorage.setItem('attempt:7', '{"3":"4"}')
+    show()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Kumpulkan jawaban' }))[0])
+    fireEvent.click(await screen.findByRole('button', { name: 'Ya, kumpulkan' }))
+    expect(await screen.findByText(/Kuis belum terkumpul/)).toBeTruthy()
+  })
+
+  it('tamu / logout manual tidak men-set resumeAttempt', async () => {
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/kuis/7']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <Routes>
+            <Route path="/kuis/:attemptId" element={<KuisAttempt />} />
+            <Route path="/login" element={<p>halaman login</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    )
+    expect(await screen.findByText('halaman login')).toBeTruthy()
+    expect(sessionStorage.getItem('resumeAttempt')).toBeNull()
+  })
 })

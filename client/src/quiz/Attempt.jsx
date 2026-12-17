@@ -58,6 +58,7 @@ export default function Attempt({ data, onDone }) {
   const [status, setStatus] = useState({}) // { savedAt } | { error }
   const [expired, setExpired] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [quiz, setQuiz] = useState(null)
 
   const save = useCallback(
@@ -92,12 +93,13 @@ export default function Attempt({ data, onDone }) {
     if (sending.current) return
     sending.current = true
     setBusy(true)
+    setSubmitError('')
     try {
       // 409 = waktu di server sudah habis; submit tetap dipanggil untuk mengambil hasilnya.
       await saver.flush().catch((e) => { if (e.status !== 409) throw e })
       onDone(await api(`/attempts/${id}/submit`, { method: 'POST' }))
     } catch (e) {
-      setStatus({ error: e.message })
+      setSubmitError(e.message)
     } finally {
       sending.current = false
       setBusy(false)
@@ -162,12 +164,14 @@ export default function Attempt({ data, onDone }) {
         </div>
       </div>
 
-      {(expired || status.error) && (
+      {(expired || status.error || submitError) && (
         <Alert role="alert">
           <AlertTriangle aria-hidden="true" />
           <AlertDescription>
             {expired && <span className="font-semibold">Waktu habis. Jawabanmu sedang dikumpulkan. </span>}
-            {status.error && <span>{status.error} Jawabanmu tersimpan di perangkat ini dan akan dikirim ulang otomatis.</span>}
+            {submitError && !expired
+              ? <span>{submitError} <span className="font-semibold">Kuis belum terkumpul.</span> Jawabanmu tersimpan di perangkat ini; klik Kumpulkan jawaban lagi.</span>
+              : (submitError || status.error) && <span>{submitError || status.error} Jawabanmu tersimpan di perangkat ini dan akan dikirim ulang otomatis.</span>}
           </AlertDescription>
         </Alert>
       )}
@@ -225,8 +229,8 @@ export default function Attempt({ data, onDone }) {
                 </div>
                 <p id={`soal-${i}-teks`} className="text-lg leading-relaxed font-semibold break-words text-foreground">{q.prompt}</p>
                 {q.type === 'mc'
-                  ? <McOptions q={q} i={i} value={answers[q.id]} onChange={change(q.id)} disabled={expired} />
-                  : <NumericAnswer i={i} value={answers[q.id] ?? ''} onChange={change(q.id)} disabled={expired} />}
+                  ? <McOptions q={q} i={i} value={answers[q.id]} onChange={change(q.id)} disabled={expired || busy} />
+                  : <NumericAnswer i={i} value={answers[q.id] ?? ''} onChange={change(q.id)} disabled={expired || busy} />}
               </CardContent>
             </Card>
           ))}

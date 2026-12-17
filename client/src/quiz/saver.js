@@ -9,6 +9,12 @@ const read = (key) => {
   }
 }
 
+// Isi cadangan yang berbeda dari jawaban yang dinilai server.
+export function unsentAnswers(id, results) {
+  const saved = new Map(results.map((r) => [String(r.questionId), r.answer ?? '']))
+  return Object.fromEntries(Object.entries(read(`attempt:${id}`)).filter(([k, v]) => saved.has(k) && saved.get(k) !== v))
+}
+
 // Jawaban yang belum diterima server hidup di localStorage[attempt:<id>] sampai PUT berhasil.
 export function createSaver(id) {
   const key = `attempt:${id}`
