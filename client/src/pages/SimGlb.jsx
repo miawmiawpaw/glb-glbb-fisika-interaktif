@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table'
 import MotionGraph from '@/sim/MotionGraph.jsx'
 import NumberField from '@/sim/NumberField.jsx'
-import RunControls from '@/sim/RunControls.jsx'
+import RunControls, { revealRun } from '@/sim/RunControls.jsx'
 import StepsPanel from '@/sim/StepsPanel.jsx'
 import Track from '@/sim/Track.jsx'
 import { fixed } from '@/sim/format.js'
@@ -49,12 +49,8 @@ export default function SimGlb() {
     const next = computeGlb(text, mode, unit)
     setResult(next)
     if (next.run) setRunId((n) => n + 1)
-    else {
-      reset()
-      // Fokus ke kolom pertama yang salah.
-      const first = fields.find((f) => next.errors?.[f.name])
-      if (first) document.getElementById(`f-${first.name}`)?.focus()
-    }
+    else reset()
+    revealRun(next, fields)
   }
   const replay = () => { reset(); setRunId((n) => n + 1) }
 
@@ -131,7 +127,7 @@ export default function SimGlb() {
           </Card>
         </div>
 
-        <div className="min-w-0 space-y-6">
+        <div id="sim-hasil" className="min-w-0 scroll-mt-20 space-y-6">
           {run ? (
             <>
               <Track t={Math.min(tSim, run.t)} tEnd={run.t} x={x} v={v} speedup={speedup} />

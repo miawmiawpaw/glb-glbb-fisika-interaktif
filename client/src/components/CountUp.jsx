@@ -5,7 +5,14 @@ const canAnimate = () => window.matchMedia?.('(prefers-reduced-motion: no-prefer
 
 function useCountUp(value, duration) {
   const target = Number(value)
-  const [p, setP] = useState(() => (Number.isFinite(target) && canAnimate() ? 0 : 1))
+  const start = () => (Number.isFinite(target) && canAnimate() ? 0 : 1)
+  const [p, setP] = useState(start)
+  // Reset saat render, bukan di effect: kalau tidak, nilai akhir yang baru tergambar satu frame.
+  const [seen, setSeen] = useState(target)
+  if (!Object.is(seen, target)) {
+    setSeen(target)
+    setP(start())
+  }
   useEffect(() => {
     if (!Number.isFinite(target) || !canAnimate()) return setP(1)
     let raf, t0

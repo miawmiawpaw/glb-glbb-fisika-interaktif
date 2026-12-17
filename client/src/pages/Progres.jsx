@@ -22,9 +22,10 @@ function Kelas() {
   const [classes, setClasses] = useState(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const load = useCallback(() => api('/me/classes').then(setClasses, (e) => setError(e.message)), [])
+  const load = useCallback(() => api('/me/classes').then((c) => { setClasses(c); setLoadError('') }, (e) => setLoadError(e.message)), [])
   useEffect(() => void load(), [load])
 
   async function join(e) {
@@ -49,7 +50,8 @@ function Kelas() {
     <Card>
       <CardHeader><h2 className="text-primary">Kelas saya</h2></CardHeader>
       <CardContent className="space-y-5">
-        {!classes && !error && <Loading label="Memuat kelas…"><Skeleton className="h-16 w-full" /></Loading>}
+        {!classes && loadError && <p role="alert" className="text-sm text-destructive">{loadError}</p>}
+        {!classes && !loadError && <Loading label="Memuat kelas…"><Skeleton className="h-16 w-full" /></Loading>}
         {classes?.length === 0 && <EmptyState icon={Users} title="Kamu belum bergabung di kelas mana pun" className="px-4 py-6" action={{ label: 'Masukkan kode kelas', onClick: () => document.getElementById('kode-kelas')?.focus() }} />}
         {classes?.length > 0 && (
           <ul className="space-y-2">

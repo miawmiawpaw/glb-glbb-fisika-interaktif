@@ -100,6 +100,7 @@ export default function Layout() {
   useEffect(() => {
     if (lastPath.current === pathname) return
     lastPath.current = pathname
+    setOpen(false)
     // Halaman yang sudah memfokuskan isinya sendiri tidak diganggu.
     if (!mainRef.current.contains(document.activeElement)) mainRef.current.focus({ preventScroll: true })
   }, [pathname])

@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Toggle } from '@/components/ui/toggle'
 import MotionGraph from '@/sim/MotionGraph.jsx'
 import NumberField from '@/sim/NumberField.jsx'
-import RunControls from '@/sim/RunControls.jsx'
+import RunControls, { revealRun } from '@/sim/RunControls.jsx'
 import StepsPanel from '@/sim/StepsPanel.jsx'
 import Track from '@/sim/Track.jsx'
 import { fixed } from '@/sim/format.js'
@@ -51,20 +51,17 @@ export default function SimGlbb() {
     const next = computeGlbb(nextText, nextBrake)
     setResult(next)
     if (next.run) setRunId((n) => n + 1)
-    else {
-      reset()
-      // Fokus ke kolom pertama yang salah.
-      const first = fields.find((f) => next.errors[f.name])
-      if (first) document.getElementById(`f-${first.name}`)?.focus()
-    }
+    else reset()
+    return next
   }
-  const start = (e) => { e.preventDefault(); compute(text, brake) }
+  const start = (e) => { e.preventDefault(); revealRun(compute(text, brake), fields) }
   const dropPreset = () => {
     const next = { ...text, v0: '0', a: '9,8' }
     setText(next)
     setBrake(false)
     setFreeFall(true)
-    compute(next, false)
+    const res = compute(next, false)
+    if (!res.run) revealRun(res, fields)
   }
   const replay = () => { reset(); setRunId((n) => n + 1) }
 
@@ -139,7 +136,7 @@ export default function SimGlbb() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" onClick={dropPreset}><ArrowDown data-icon="inline-start" /> Jatuh bebas</Button>
-                    <Toggle variant="outline" pressed={brake} onPressedChange={setBrake} className="border-input aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-primary">
+                    <Toggle variant="outline" pressed={brake} onPressedChange={(on) => { setBrake(on); if (run) compute(text, on) }} className="border-input aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-primary">
                       <OctagonMinus aria-hidden="true" /> Mode pengereman{brake ? ': aktif' : ''}
                     </Toggle>
                   </div>
@@ -169,7 +166,7 @@ export default function SimGlbb() {
           </Card>
         </div>
 
-        <div className="min-w-0 space-y-6">
+        <div id="sim-hasil" className="min-w-0 scroll-mt-20 space-y-6">
           {run ? (
             <>
               <Track t={Math.min(tSim, run.t)} tEnd={run.t} x={x} v={v} speedup={speedup} range={run.range} marker={view.marker} ghost={view.ghost} />

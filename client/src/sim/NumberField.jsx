@@ -63,6 +63,7 @@ export default function NumberField({ name, label, symbol, unit, unitLabel, valu
           step={slider[2]}
           value={Math.min(slider[1], Math.max(slider[0], parseDecimal(text) || 0))}
           aria-label={`Geser ${label.toLowerCase()}`}
+          aria-describedby={describedBy}
           aria-valuetext={text.trim() ? [text, unitText].filter(Boolean).join(' ') : 'kosong'}
           onChange={(e) => {
             const n = Number(e.target.value)
@@ -73,7 +74,7 @@ export default function NumberField({ name, label, symbol, unit, unitLabel, valu
         />
       )}
       {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-sm font-medium text-destructive">{error}</p>}
+      {error && <p id={`${id}-error`} className="scroll-mb-20 text-sm font-medium text-destructive">{error}</p>}
     </div>
   )
 }
