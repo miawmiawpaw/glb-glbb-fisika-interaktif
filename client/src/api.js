@@ -7,18 +7,30 @@ export class ApiError extends Error {
   }
 }
 
+const OFFLINE = 'Tidak dapat terhubung ke server. Periksa koneksi internetmu, lalu coba lagi.'
+
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   const token = localStorage.getItem('token')
   if (token) headers.Authorization = `Bearer ${token}`
-  const res = await fetch(`/api${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  })
+  let res
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new ApiError(0, OFFLINE)
+  }
   if (res.status === 204) return null
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(res.status, data.error || 'Terjadi kesalahan.', data.fields)
+  if (!res.ok) {
+    // Hanya bila token itu masih yang aktif: balasan telat tidak boleh mengeluarkan sesi baru.
+    if (res.status === 401 && token && localStorage.getItem('token') === token) window.dispatchEvent(new Event('auth:expired'))
+    const gateway = [502, 503, 504].includes(res.status) && !data.error
+    throw new ApiError(res.status, gateway ? OFFLINE : data.error || 'Terjadi kesalahan.', data.fields)
+  }
   return data
 }

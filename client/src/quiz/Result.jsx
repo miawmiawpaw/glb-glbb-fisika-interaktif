@@ -1,0 +1,77 @@
+import { Link } from 'react-router-dom'
+import { CheckCircle2, XCircle } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { letter, num } from './format.js'
+
+function show(r, value) {
+  if (value == null || value === '') return 'Tidak dijawab'
+  if (r.type !== 'mc') return String(value).replace('.', ',')
+  const k = r.options.findIndex((o) => String(o.id) === String(value))
+  return k < 0 ? String(value) : `${letter(k)}. ${r.options[k].text}`
+}
+
+export default function Result({ data }) {
+  const correct = data.results.filter((r) => r.isCorrect).length
+  const Icon = data.passed ? CheckCircle2 : XCircle
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="border-b pb-5">
+        <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">Hasil kuis</p>
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-primary md:text-3xl">{data.title}</h1>
+      </div>
+      <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground">Nilai</p>
+            <p className="font-mono text-5xl font-bold text-primary tabular-nums">{num(data.score)}</p>
+          </div>
+          <div className="space-y-1.5 sm:text-right">
+            <p className={`flex items-center gap-2 text-lg font-bold sm:justify-end ${data.passed ? 'text-success' : 'text-destructive'}`}>
+              <Icon className="size-6" aria-hidden="true" /> {data.passed ? 'Tuntas' : 'Belum tuntas'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              <span className="font-mono tabular-nums">{correct}</span> dari <span className="font-mono tabular-nums">{data.results.length}</span> soal benar · nilai ketuntasan {data.passScore}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+      <section className="space-y-5" aria-labelledby="pembahasan">
+        <h2 id="pembahasan" className="text-xl font-bold text-primary">Jawaban & pembahasan</h2>
+        {data.results.map((r, i) => (
+          <Card key={r.questionId}>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-mono text-xs font-bold tracking-wide text-muted-foreground uppercase">Soal {i + 1}</h3>
+                <Badge variant="outline">
+                  {r.isCorrect ? <CheckCircle2 className="text-success" aria-hidden="true" /> : <XCircle className="text-destructive" aria-hidden="true" />}
+                  {r.isCorrect ? 'Benar' : 'Salah'}
+                </Badge>
+              </div>
+              <p className="leading-relaxed font-semibold break-words">{r.prompt}</p>
+              <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                <div className="min-w-0 rounded-lg border p-3">
+                  <dt className="text-xs text-muted-foreground">Jawabanmu</dt>
+                  <dd className="mt-1 font-medium break-words">{show(r, r.answer)}</dd>
+                </div>
+                <div className="min-w-0 rounded-lg border bg-secondary p-3">
+                  <dt className="text-xs text-muted-foreground">Jawaban benar</dt>
+                  <dd className="mt-1 font-medium break-words">{show(r, r.correctAnswer)}</dd>
+                </div>
+              </dl>
+              <div className="rounded-lg bg-muted p-3 text-sm">
+                <p className="text-xs font-bold text-muted-foreground">Pembahasan</p>
+                <p className="mt-1 leading-relaxed break-words whitespace-pre-line">{r.explanation}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </section>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild><Link to="/kuis">Kembali ke daftar kuis</Link></Button>
+        <Button asChild variant="outline"><Link to="/progres">Lihat progres saya</Link></Button>
+      </div>
+    </div>
+  )
+}

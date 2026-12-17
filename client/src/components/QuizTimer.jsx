@@ -1,18 +1,35 @@
 // Mengacu "Countdown Timer" varian compact (21st.dev id 6067, https://21st.dev/@anubra266/components/countdown-timer).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Clock, AlarmClock } from 'lucide-react'
+import { endAt, secondsLeft } from '@/quiz/time.js'
 import { cn } from '@/lib/utils'
 
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
-export default function QuizTimer({ seconds, running = true, className }) {
-  const [left, setLeft] = useState(seconds)
-  useEffect(() => setLeft(seconds), [seconds])
+// Sisa waktu = deadlineAt - serverNow (jam server); `seconds` hanya untuk mockup.
+export default function QuizTimer({ deadlineAt, serverNow, seconds, onExpire, running = true, className }) {
+  const [end, setEnd] = useState(null)
+  const [left, setLeft] = useState(seconds ?? secondsLeft(endAt(deadlineAt, serverNow, 0), 0))
+  const expire = useRef(onExpire)
+  expire.current = onExpire
   useEffect(() => {
-    if (!running) return
-    const id = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000)
+    setEnd(seconds != null ? Date.now() + seconds * 1000 : endAt(deadlineAt, serverNow, Date.now()))
+  }, [deadlineAt, serverNow, seconds])
+  useEffect(() => {
+    if (!running || end == null) return
+    let id
+    const tick = () => {
+      const s = secondsLeft(end, Date.now())
+      setLeft(s)
+      if (s === 0) {
+        clearInterval(id)
+        expire.current?.()
+      }
+    }
+    id = setInterval(tick, 500)
+    tick()
     return () => clearInterval(id)
-  }, [running])
+  }, [running, end])
 
   const warn = left < 60
   const Icon = warn ? AlarmClock : Clock
@@ -20,7 +37,7 @@ export default function QuizTimer({ seconds, running = true, className }) {
   return (
     <div
       className={cn(
-        'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium',
+        'inline-flex min-h-10 flex-wrap items-center gap-2 rounded-full border px-4 text-sm font-medium',
         warn ? 'border-warning-foreground/30 bg-warning-bg text-warning-foreground' : 'border-border bg-background text-foreground',
         className,
       )}

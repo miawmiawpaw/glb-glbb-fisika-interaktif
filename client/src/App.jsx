@@ -38,7 +38,7 @@ export default function App() {
         <Route path="simulasi/parabola" element={<SimParabola />} />
         <Route path="contoh/:slug" element={<Contoh />} />
         <Route path="kuis" element={only(['siswa'], <Kuis />)} />
-        <Route path="kuis/:attemptId" element={only(['siswa'], <KuisAttempt />)} />
+        <Route path="kuis/:attemptId" element={<KuisAttempt />} />
         <Route path="progres" element={only(['siswa'], <Progres />)} />
         <Route path="guru/*" element={only(['guru'], <Guru />)} />
         <Route path="admin/*" element={only(['admin'], <Admin />)} />

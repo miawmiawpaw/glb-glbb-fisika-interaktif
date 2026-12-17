@@ -28,3 +28,42 @@ describe('api', () => {
     expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer abc')
   })
 })
+
+describe('pemetaan error', () => {
+  it.each([
+    ['fetch gagal', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')), 0],
+    ['proxy 502', reply(502, {}), 502],
+    ['proxy 504', reply(504, {}), 504],
+  ])('%s -> ApiError berbahasa Indonesia', async (_, f, status) => {
+    vi.stubGlobal('fetch', f)
+    const err = await api('/x').catch((e) => e)
+    expect(err).toBeInstanceOf(ApiError)
+    expect(err.status).toBe(status)
+    expect(err.message).toBe('Tidak dapat terhubung ke server. Periksa koneksi internetmu, lalu coba lagi.')
+  })
+
+  it('401 dengan token memicu auth:expired', async () => {
+    const seen = vi.fn()
+    window.addEventListener('auth:expired', seen)
+    vi.stubGlobal('fetch', reply(401, { error: 'Silakan login terlebih dahulu.' }))
+    await api('/x').catch(() => {})
+    expect(seen).not.toHaveBeenCalled()
+    localStorage.setItem('token', 'abc')
+    await api('/x').catch(() => {})
+    expect(seen).toHaveBeenCalledTimes(1)
+    window.removeEventListener('auth:expired', seen)
+  })
+
+  it('401 dari token lama tidak mengeluarkan sesi baru', async () => {
+    const seen = vi.fn()
+    window.addEventListener('auth:expired', seen)
+    localStorage.setItem('token', 'lama')
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      localStorage.setItem('token', 'baru')
+      return { status: 401, ok: false, json: async () => ({}) }
+    }))
+    await api('/x').catch(() => {})
+    expect(seen).not.toHaveBeenCalled()
+    window.removeEventListener('auth:expired', seen)
+  })
+})

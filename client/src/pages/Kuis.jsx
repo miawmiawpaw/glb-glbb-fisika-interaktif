@@ -1,5 +1,88 @@
-import Placeholder from './Placeholder.jsx'
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Clock, ListChecks, Repeat, Trophy } from 'lucide-react'
+import { api } from '@/api.js'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
+import LoadError from '@/quiz/LoadError.jsx'
+import { num, topicLabel } from '@/quiz/format.js'
 
 export default function Kuis() {
-  return <Placeholder title="Kuis" />
+  const navigate = useNavigate()
+  const [quizzes, setQuizzes] = useState(null)
+  const [error, setError] = useState(null)
+  const [startError, setStartError] = useState('')
+  const [starting, setStarting] = useState(null)
+  const load = useCallback(() => {
+    setError(null)
+    api('/quizzes').then(setQuizzes, setError)
+  }, [])
+  useEffect(load, [load])
+
+  async function start(q) {
+    setStartError('')
+    if (q.openAttemptId) return navigate(`/kuis/${q.openAttemptId}`)
+    setStarting(q.id)
+    try {
+      const a = await api(`/quizzes/${q.id}/attempts`, { method: 'POST' })
+      navigate(`/kuis/${a.id}`)
+    } catch (e) {
+      setStartError(e.message)
+      setStarting(null)
+    }
+  }
+
+  if (error) return <LoadError message={error.message} onRetry={load} />
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-primary md:text-3xl">Kuis</h1>
+        <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">
+          Waktu mulai berjalan begitu kamu menekan Mulai dan tidak berhenti walau halaman ditutup. Nilai tertinggi yang dicatat.
+        </p>
+      </div>
+      {startError && <Alert variant="destructive" role="alert"><AlertDescription>{startError}</AlertDescription></Alert>}
+      {!quizzes && <p role="status" className="text-muted-foreground">Memuat kuis…</p>}
+      {quizzes?.length === 0 && <p className="text-muted-foreground">Belum ada kuis yang tersedia.</p>}
+      <ul className="grid gap-4 md:grid-cols-2">
+        {quizzes?.map((q) => {
+          const info = [
+            [ListChecks, 'Jumlah soal', `${q.questionCount} soal`],
+            [Clock, 'Batas waktu', `${num(q.timeLimitSec / 60)} menit`],
+            [Repeat, 'Sisa kesempatan', `${q.attemptsLeft} dari ${q.maxAttempts}`],
+            [Trophy, 'Nilai tertinggi', q.bestScore == null ? 'Belum ada' : `${num(q.bestScore)} · ${q.bestScore >= q.passScore ? 'Tuntas' : 'Belum tuntas'}`],
+          ]
+          const none = !q.openAttemptId && q.attemptsLeft === 0
+          const label = q.openAttemptId ? 'Lanjutkan' : none ? 'Kesempatan habis' : starting === q.id ? 'Menyiapkan…' : 'Mulai'
+          return (
+            <li key={q.id}>
+              <Card className="h-full">
+                <CardHeader>
+                  <p className="font-mono text-xs font-medium tracking-wide text-orange-ink uppercase">{topicLabel[q.topic] ?? q.topic}</p>
+                  <h2 className="text-lg font-bold break-words">{q.title}</h2>
+                </CardHeader>
+                <CardContent className="flex-1">
+                  <dl className="space-y-2 text-sm">
+                    {info.map(([Icon, dt, dd]) => (
+                      <div key={dt} className="flex items-center gap-2">
+                        <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                        <dt className="text-muted-foreground">{dt}</dt>
+                        <dd className="ml-auto text-right font-medium tabular-nums">{dd}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </CardContent>
+                <CardFooter>
+                  <Button className="w-full" disabled={none || starting != null || q.questionCount === 0} aria-label={`${label}: ${q.title}`} onClick={() => start(q)}>
+                    {label}
+                  </Button>
+                </CardFooter>
+              </Card>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
 }
