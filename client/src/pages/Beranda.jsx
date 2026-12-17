@@ -1,75 +1,188 @@
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown, ListChecks, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { useAuth } from '@/auth/AuthContext.jsx'
 import HeroSim from '@/landing/HeroSim.jsx'
-import { palette } from '@/sim/palette'
+import { DWELL, SCRUB, scrollToSim } from '@/landing/progress.js'
 
-const straight = (fn) => [0, 1, 2, 3, 4, 5, 6].map((i) => [14 + fn(i), 28])
-const topics = [
-  { slug: 'glb', name: 'GLB', full: 'Gerak lurus beraturan', formula: 'x = x₀ + v·t', dots: straight((i) => i * 42) },
-  { slug: 'glbb', name: 'GLBB', full: 'Gerak lurus berubah beraturan', formula: 'x = x₀ + v₀t + ½at²', dots: straight((i) => 7 * i * i) },
-  {
-    slug: 'parabola', name: 'Parabola', full: 'Gerak parabola', formula: 'y = v₀ sinθ·t − ½gt²', arc: true,
-    dots: [0, 1, 2, 3, 4, 5, 6].map((i) => [14 + i * 42, 40 - 33 * (1 - (i / 3 - 1) ** 2)]),
-  },
-]
+const HEADER = 65 // h-16 + border di Layout
+const T = 6
+const ring = 'rounded-lg outline-none focus-visible:ring-3'
 
-function Door({ slug, name, full, formula, dots, arc }) {
+function useMedia(query) {
+  const [on, setOn] = useState(() => !!window.matchMedia?.(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia?.(query)
+    if (!m?.addEventListener) return
+    const sync = () => setOn(m.matches)
+    m.addEventListener('change', sync)
+    return () => m.removeEventListener('change', sync)
+  }, [query])
+  return on
+}
+
+function useScrollSim(ref, enabled) {
+  const [state, setState] = useState({ t: 0, covered: true })
+  useEffect(() => {
+    if (!enabled) return
+    let id = 0
+    const update = () => {
+      id = 0
+      const next = scrollToSim(HEADER - ref.current.getBoundingClientRect().top, window.innerHeight - HEADER, T)
+      setState((c) => (c.t === next.t && c.covered === next.covered ? c : next))
+    }
+    const onScroll = () => { id ||= requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(id)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [ref, enabled])
+  return state
+}
+
+function Reveal({ children, instant, className = '', ...props }) {
+  const ref = useRef(null)
+  const [seen, setSeen] = useState(() => !window.IntersectionObserver)
+  const shown = seen || instant
+  useEffect(() => {
+    if (shown) return
+    const io = new IntersectionObserver((entries) => {
+      // top < 0: sudah terlewat (lompat scroll), jangan biarkan tersembunyi.
+      if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top < 0)) setSeen(true)
+    }, { threshold: 0.15 })
+    io.observe(ref.current)
+    // Pengguna keyboard: tampilkan dulu sebelum Tab memindahkan fokus, supaya tidak ada yang terlewat.
+    const onKey = (e) => e.key === 'Tab' && flushSync(() => setSeen(true))
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('keydown', onKey, true)
+    }
+  }, [shown])
   return (
-    <Card className="hover-lift gap-0 py-0">
-      <div className="bg-grid-mm border-b px-4 py-5">
-        <svg viewBox="0 0 280 48" className="h-12 w-full" aria-hidden="true">
-          {arc
-            ? <path d="M14 40 Q140 -26 266 40" fill="none" stroke={palette.glbb.color} strokeOpacity=".25" strokeDasharray="3 4" />
-            : <line x1="8" x2="272" y1="40" y2="40" stroke={palette.axis} strokeOpacity=".4" />}
-          {dots.map(([x, y], i) => {
-            const last = i === dots.length - 1
-            return <circle key={i} cx={x} cy={y} r={last ? 7 : 5} fill={last ? palette.object : '#fff'} stroke={last ? palette.object : palette.glbb.color} strokeOpacity={last ? 1 : 0.35 + i * 0.08} strokeWidth="1.75" />
-          })}
-        </svg>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-primary">{name}</h3>
-        <p className="mt-1 text-muted-foreground">{full}</p>
-        <p className="mt-4 mb-5 font-mono text-sm text-primary tabular-nums">{formula}</p>
-        <div className="mt-auto grid grid-cols-2 gap-2">
-          <Button asChild variant="outline">
-            <Link to={`/materi/${slug}`} aria-label={`Materi ${name}`}>Materi</Link>
-          </Button>
-          <Button asChild>
-            <Link to={`/simulasi/${slug}`} aria-label={`Simulasi ${name}`}>Simulasi</Link>
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <section ref={ref} inert={!shown} data-shown={shown} className={`group/reveal ${className}`} {...props}>
+      {children}
+    </section>
   )
 }
 
+const rise = (i) => ({
+  className: 'transition-[opacity,translate] duration-500 ease-out group-data-[shown=false]/reveal:translate-y-6 group-data-[shown=false]/reveal:opacity-0',
+  style: { transitionDelay: `${i * 120}ms` },
+})
+
+function steps(user) {
+  return [
+    [BookOpen, 'Baca materi', 'Konsep dan rumusnya, dijelasin pelan-pelan.', '/materi/glb', 'Buka materi'],
+    [SlidersHorizontal, 'Coba simulasi', 'Ubah angkanya, lihat benda dan grafiknya ikut berubah.', '/simulasi/glb', 'Buka simulasi'],
+    !user || user.role === 'siswa'
+      ? [ListChecks, 'Kerjakan kuis', 'Cek seberapa paham kamu, lengkap dengan pembahasan.', '/kuis', 'Buka kuis']
+      : [ListChecks, 'Kerjakan kuis', 'Siswa cek pemahamannya di sini. Kamu pantau dari dasbor.', `/${user.role}`, 'Buka dasbor'],
+  ]
+}
+
+const cta = {
+  siswa: ['/progres', 'Lihat progres saya'],
+  guru: ['/guru', 'Buka dasbor guru'],
+  admin: ['/admin', 'Buka dasbor admin'],
+}
+
 export default function Beranda() {
+  const { user } = useAuth()
+  const reduced = useMedia('(prefers-reduced-motion: reduce)')
+  // Layar pendek (HP landscape) tidak cukup untuk simulasi yang di-pin: pakai alur biasa.
+  const tall = useMedia('(min-height: 35rem)')
+  const pin = !reduced && tall
+  const track = useRef(null)
+  const { t, covered } = useScrollSim(track, pin)
+  const stage = `(100dvh - ${HEADER}px)`
+  const [ctaTo, ctaLabel] = cta[user?.role] ?? ['/daftar', 'Daftar']
+
+  const hero = (
+    <div className={`flex flex-col items-center justify-center bg-primary px-2 py-10 text-center text-primary-foreground [box-shadow:0_0_0_100vmax_var(--primary)] [clip-path:inset(0_-100vmax)] ${pin ? 'absolute inset-x-0 top-0 z-10' : 'relative'}`}
+      style={{ [pin ? 'height' : 'minHeight']: `calc(${stage})` }}>
+      <h1 className="max-w-4xl text-[2.75rem]! leading-[1.05]! sm:text-6xl! lg:text-7xl!">
+        Geser angkanya, lihat geraknya.
+      </h1>
+      <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty md:text-xl">
+        Lab Gerak itu tempat belajar fisika SMA: GLB, GLBB, dan gerak parabola.
+        Baca materinya, mainin simulasinya, terus uji diri di kuis.
+      </p>
+      <a href="#coba" className={`mt-10 inline-flex min-h-11 flex-col items-center gap-1 px-4 py-2 font-semibold focus-visible:ring-white/70 ${ring}`}>
+        {pin ? 'Scroll ke bawah' : 'Coba simulasinya'}
+        <ChevronDown aria-hidden="true" className="size-6 motion-safe:animate-bounce" />
+      </a>
+    </div>
+  )
+
   return (
-    <div className="space-y-16 pb-8 md:space-y-24">
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
-        <div className="max-w-xl pt-4 lg:pt-0">
-          <h1 className="text-[2.5rem]! leading-[1.05]! text-primary sm:text-6xl!">
-            Geser angkanya, lihat geraknya.
-          </h1>
-          <p className="mt-6 text-lg leading-relaxed text-pretty text-muted-foreground md:text-xl">
-            Belajar GLB, GLBB, dan gerak parabola lewat simulasi.
-          </p>
+    <div className="-mt-6 lg:-mt-8">
+      {pin ? (
+        <div ref={track} className="relative" style={{ height: `calc(${stage} * ${2 + SCRUB + DWELL})` }}>
+          {hero}
+          {/* target anchor; +16px = selisih scroll-padding-top dan tinggi header */}
+          <span id="coba" className="absolute" style={{ top: `calc(${stage} + 16px)` }} />
+          <span id="coba-bebas" className="absolute" style={{ top: `calc(${stage} * ${1 + SCRUB} + 24px)` }} />
+          <div inert={covered} className="sticky flex items-center py-2 lg:py-6" style={{ top: HEADER, height: `calc(${stage})` }}>
+            <HeroSim
+              fill
+              scrollT={t}
+              hint={
+                <>
+                  <p className="text-muted-foreground">Scroll terus. Nanti giliran kamu yang geser.</p>
+                  <a href="#coba-bebas" className={`inline-flex min-h-11 items-center px-3 font-semibold text-primary underline underline-offset-4 focus-visible:ring-ring/80 ${ring}`}>
+                    Langsung ke slider
+                  </a>
+                </>
+              }
+            />
+          </div>
+        </div>
+      ) : (
+        <>
+          {hero}
+          <div id="coba" className="py-10"><HeroSim /></div>
+        </>
+      )}
+
+      <Reveal instant={reduced} aria-labelledby="cara" className="py-16 md:py-24">
+        <div {...rise(0)}>
+          <h2 id="cara" className="text-center text-primary">Cara belajarnya</h2>
+        </div>
+        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+          {steps(user).map(([Icon, title, text, to, label], i) => (
+            <li key={title} {...rise(i + 1)}>
+              <div className="flex h-full flex-col items-center border-t-2 border-primary pt-6 text-center">
+                <Icon aria-hidden="true" className="size-9 text-primary" strokeWidth={1.75} />
+                <h3 className="mt-4 text-primary">{i + 1}. {title}</h3>
+                <p className="mt-2 max-w-xs leading-relaxed text-muted-foreground">{text}</p>
+                <Link to={to} className={`mt-auto inline-flex min-h-11 items-center gap-1.5 px-3 pt-2 font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-ring/80 ${ring}`}>
+                  {label} <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
+
+      <Reveal instant={reduced} aria-labelledby="ajakan" className="bg-grid-mm mb-4 rounded-2xl border px-6 py-16 text-center md:py-24">
+        <div {...rise(0)}>
+          <h2 id="ajakan" className="mx-auto max-w-2xl text-3xl! text-primary md:text-5xl! md:leading-tight!">
+            {user ? 'Lanjut lagi dari tempat kamu terakhir belajar.' : 'Bikin akun, biar progres belajarmu kesimpan.'}
+          </h2>
+        </div>
+        <div {...rise(1)}>
           <Button asChild size="lg" className="mt-8">
-            <Link to="/materi/glb">Mulai belajar <ArrowRight data-icon="inline-end" /></Link>
+            <Link to={ctaTo}>{ctaLabel} <ArrowRight data-icon="inline-end" /></Link>
           </Button>
         </div>
-        <HeroSim />
-      </div>
-
-      <section aria-labelledby="topik">
-        <h2 id="topik" className="mb-6 text-primary">Pilih topik</h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          {topics.map((t) => <Door key={t.slug} {...t} />)}
-        </div>
-      </section>
+      </Reveal>
     </div>
   )
 }

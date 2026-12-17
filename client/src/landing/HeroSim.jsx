@@ -31,7 +31,7 @@ function Slider({ label, unit, value, onChange, ...range }) {
       </span>
       <input
         type="range"
-        className="h-11 w-full cursor-pointer rounded-lg accent-primary"
+        className="h-11 w-full touch-pan-y cursor-pointer rounded-lg accent-primary"
         aria-label={label}
         aria-valuetext={`${fmt(value)} ${unit}`}
         value={value}
@@ -42,12 +42,21 @@ function Slider({ label, unit, value, onChange, ...range }) {
   )
 }
 
-export default function HeroSim() {
+// scrollT: angka = t dikendalikan scroll (kontrol disembunyikan), null = bebas dimainkan.
+export default function HeroSim({ scrollT = null, fill = false, hint }) {
+  const scrolled = scrollT !== null
   const [reduced] = useState(() => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
   const [v0, setV0] = useState(4)
   const [a, setA] = useState(1.5)
-  const [playing, setPlaying] = useState(!reduced)
+  const [playing, setPlaying] = useState(!reduced && !scrolled)
   const [clock, setClock] = useState(reduced ? 3 : 0)
+
+  // Lepas dari scroll: mulai dari akhir, terjeda, biar user yang menekan Jalankan.
+  useEffect(() => {
+    if (!scrolled) return
+    setPlaying(false)
+    setClock(T)
+  }, [scrolled])
 
   useEffect(() => {
     if (!playing) return
@@ -68,7 +77,7 @@ export default function HeroSim() {
     if (reduced && clock >= T) setPlaying(false)
   }, [reduced, clock])
 
-  const t = Math.min(clock, T)
+  const t = scrolled ? scrollT : Math.min(clock, T)
   const at = (q) => glbbStateAt({ x0: 0, v0, a, brake: true }, q)
   const now = at(t)
   const glb = a === 0
@@ -78,19 +87,19 @@ export default function HeroSim() {
   }
 
   return (
-    <section aria-label="Coba simulasi gerak lurus" className="bg-grid-mm min-w-0 rounded-2xl border p-4 shadow-xl shadow-primary/5 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
+    <section aria-label="Coba simulasi gerak lurus" className={`bg-grid-mm flex min-w-0 flex-col gap-2 rounded-2xl border p-4 shadow-xl shadow-primary/5 sm:p-5 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4 ${fill ? 'h-full max-h-[36rem] min-h-0 w-full lg:max-h-[34rem]' : ''}`}>
+      <div className="flex items-center justify-between gap-3 lg:col-start-2">
         <p aria-live="polite" className="text-primary">
           <strong className="text-xl font-extrabold">{glb ? 'GLB' : 'GLBB'}</strong>{' '}
           <span className="text-muted-foreground">{glb ? 'kecepatan tetap' : a > 0 ? 'makin cepat' : 'makin lambat'}</span>
         </p>
-        <Button onClick={toggle} size="icon" className="rounded-full" aria-label={playing ? 'Jeda' : 'Jalankan'}>
+        <Button onClick={toggle} size="icon" inert={scrolled} className={`rounded-full transition-opacity ${scrolled ? 'opacity-0' : ''}`} aria-label={playing ? 'Jeda' : 'Jalankan'}>
           {playing ? <Pause /> : <Play />}
         </Button>
       </div>
 
-      <div className="mt-3 rounded-xl border bg-background/95 p-2">
-        <svg viewBox="0 0 340 272" className="block w-full" role="img" aria-label={`Benda pada lintasan dan grafik posisi terhadap waktu. Kecepatan awal ${fmt(v0)} m/s, percepatan ${fmt(a)} m/s².`}>
+      <div className={`flex min-h-0 flex-col rounded-xl border bg-background/95 p-2 lg:col-start-1 lg:row-span-3 lg:row-start-1 ${fill ? 'flex-1 basis-40' : ''}`}>
+        <svg viewBox="0 0 340 272" className={`block w-full ${fill ? 'min-h-0 flex-1 basis-0' : ''}`} role="img" aria-label={`Benda pada lintasan dan grafik posisi terhadap waktu. Kecepatan awal ${fmt(v0)} m/s, percepatan ${fmt(a)} m/s².`}>
           <line x1={L - 12} x2={R + 12} y1="50" y2="50" stroke={palette.axis} strokeOpacity=".5" />
           {[0, 25, 50, 75, 100].map((x) => (
             <g key={x}>
@@ -125,7 +134,7 @@ export default function HeroSim() {
         </svg>
       </div>
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+      <dl className="grid grid-cols-3 gap-2 text-center lg:col-start-2">
         {[['t', t, 's'], ['x', now.x, 'm'], ['v', now.v, 'm/s']].map(([k, val, unit]) => (
           <div key={k} className="min-w-0 rounded-lg bg-primary px-1 py-2 text-primary-foreground">
             <dt className="sr-only">{k}</dt>
@@ -136,9 +145,12 @@ export default function HeroSim() {
         ))}
       </dl>
 
-      <div className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+      <div className="grid lg:col-start-2">
+      <div inert={scrolled} className={`col-start-1 row-start-1 grid content-start gap-x-6 gap-y-1 transition-[opacity,translate] duration-300 sm:grid-cols-2 lg:grid-cols-1 lg:gap-y-4 ${scrolled ? 'translate-y-3 opacity-0' : ''}`}>
         <Slider label={glb ? 'Kecepatan v' : 'Kecepatan awal v₀'} unit="m/s" value={v0} onChange={setV0} min={1} max={10} step={0.5} />
         <Slider label="Percepatan a" unit="m/s²" value={a} onChange={setA} min={-2} max={2} step={0.5} />
+      </div>
+      {scrolled && <div className="col-start-1 row-start-1 flex flex-col items-center justify-center text-center">{hint}</div>}
       </div>
     </section>
   )
