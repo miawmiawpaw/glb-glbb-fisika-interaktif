@@ -114,3 +114,20 @@ npm run db:restore -- backups/glb-20261217-210000.sql --yes  # menimpa tabel di 
 - Pemulihan **menimpa** isi tabel dengan isi berkas cadangan. Tanpa `--yes` perintah hanya menampilkan database dan berkas tujuan lalu berhenti. Dengan `--yes`, isi database saat ini dicadangkan dulu ke `backups/pre-restore-YYYYMMDD-HHmmss.sql`; bila cadangan itu gagal, pemulihan dibatalkan.
 - Berkas unggahan guru ada di `server/uploads/` dan tidak termasuk dump; salin folder itu terpisah.
 - Folder `backups/` berisi data pribadi siswa dan tidak di-commit ke git. Simpan di tempat aman dan hapus cadangan lama secara berkala.
+
+### Cadangan harian otomatis (Windows)
+
+`server/scripts/backup-harian.cmd` menjalankan `npm run db:backup`, menyimpan 14 cadangan terbaru, dan mencatat hasilnya di `backups/harian.log`. Daftarkan ke Task Scheduler lewat PowerShell dari folder proyek (nama tugas bebas):
+
+```powershell
+$a = New-ScheduledTaskAction -Execute "$PWD\server\scripts\backup-harian.cmd"
+$t = New-ScheduledTaskTrigger -Daily -At 21:00
+Register-ScheduledTask -TaskName "Lab Gerak Cadangan" -Action $a -Trigger $t
+```
+
+```powershell
+Start-ScheduledTask -TaskName "Lab Gerak Cadangan"        # coba sekarang
+Unregister-ScheduledTask -TaskName "Lab Gerak Cadangan"   # hapus jadwal
+```
+
+Syaratnya MySQL XAMPP sedang menyala dan komputer hidup pada jam itu. Sudah dicoba di Windows 11: tugas berjalan, hasil terakhir 0, berkas cadangan terbentuk.
