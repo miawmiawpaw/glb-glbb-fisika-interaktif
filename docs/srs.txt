@@ -1,0 +1,800 @@
+                   SPESIFIKASI KEBUTUHAN PERANGKAT LUNAK
+                               (Software Requirements Specification)
+                                                   untuk
+
+RANCANG BANGUN PEMBELAJARAN INTERAKTIF FISIKA GERAK LURUS
+ BERATURAN (GLB) DAN GERAK LURUS BERUBAH BERATURAN (GLBB)
+                                                 Versi 1.0
+
+                                              Disusun oleh:
+                                        <Nama / NIM / Peran>
+
+               PROGRAM STUDI D4 TEKNIK MULTIMEDIA DIGITAL
+                JURUSAN TEKNIK INFORMATIKA DAN KOMPUTER
+
+                              POLITEKNIK NEGERI JAKARTA
+                                           15 Desember 2026
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+                                                DAFTAR ISI
+
+1. Pendahuluan ........................................................................................................................... 4
+   1.1 Tujuan ............................................................................................................................. 4
+   1.2 Konvensi Dokumen ........................................................................................................ 4
+   1.3 Target Pembaca dan Saran Membaca ............................................................................. 4
+   1.4 Ruang Lingkup Produk ................................................................................................... 4
+   1.5 Referensi ......................................................................................................................... 5
+
+2. Deskripsi Umum .................................................................................................................... 5
+   2.1 Perspektif Produk............................................................................................................5
+   2.2 Fungsi Produk ................................................................................................................. 6
+   2.3 Kelas dan Karakteristik Pengguna .................................................................................. 6
+   2.4 Lingkungan Operasi........................................................................................................6
+   2.5 Batasan Desain dan Implementasi .................................................................................. 6
+   2.6 Dokumentasi Pengguna .................................................................................................. 7
+   2.7 Asumsi dan Ketergantungan ........................................................................................... 7
+
+3. Kebutuhan Antarmuka Eksternal ........................................................................................... 7
+   3.1 Antarmuka Pengguna......................................................................................................7
+   3.2 Antarmuka Perangkat Keras ........................................................................................... 8
+   3.3 Antarmuka Perangkat Lunak .......................................................................................... 8
+   3.4 Antarmuka Komunikasi .................................................................................................. 8
+
+4. Fitur Sistem ............................................................................................................................ 8
+   4.1 Registrasi dan Login ....................................................................................................... 8
+   4.2 Materi Pembelajaran Interaktif ....................................................................................... 9
+   4.3 Simulasi dan Kalkulator GLB.......................................................................................10
+   4.4 Simulasi dan Kalkulator GLBB .................................................................................... 10
+   4.5 Simulasi Gerak Parabola (Pengayaan)..........................................................................11
+   4.6 Contoh dalam Kehidupan Sehari-hari...........................................................................11
+   4.7 Kuis dan Evaluasi ......................................................................................................... 12
+   4.8 Pengelolaan Materi dan Bank Soal ............................................................................... 13
+   4.9 Kelas, Nilai, dan Progres Belajar .................................................................................. 13
+   4.10 Pengelolaan Pengguna ................................................................................................ 14
+
+5. Kebutuhan Nonfungsional ................................................................................................... 14
+   5.1 Kebutuhan Performa ..................................................................................................... 14
+   5.2 Kebutuhan Keselamatan ............................................................................................... 14
+   5.3 Kebutuhan Keamanan ................................................................................................... 14
+   5.4 Atribut Kualitas Perangkat Lunak ................................................................................ 15
+   5.5 Aturan Bisnis ................................................................................................................ 15
+
+6. Kebutuhan Lainnya .............................................................................................................. 15
+   6.1 Rumus Acuan................................................................................................................15
+   6.2 Data Uji Acuan ............................................................................................................. 16
+   6.3 Kebutuhan Data, Hukum, dan Bahasa .......................................................................... 16
+
+Lampiran A: Daftar Istilah.......................................................................................................17
+Lampiran B: Model Analisis....................................................................................................18
+Lampiran C: Daftar Hal yang Belum Ditentukan .................................................................... 20
+
+                                                  Halaman 2
+                           SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Nama            Tanggal    RIWAYAT REVISI                   Versi
+Tim Pengembang  8/12/2025                                   1.0
+                               Alasan Perubahan
+                               Penyusunan awal dokumen SRS
+
+                           Halaman 3
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+1. Pendahuluan
+
+1.1 Tujuan
+Dokumen ini menjelaskan kebutuhan perangkat lunak untuk Rancang Bangun Pembelajaran
+Interaktif Fisika Gerak Lurus Beraturan (GLB) dan Gerak Lurus Berubah Beraturan (GLBB)
+versi 1.0, yang selanjutnya disebut "Sistem". Isinya mencakup kebutuhan fungsional dan
+nonfungsional, mulai dari penyajian materi, simulasi, dan kuis hingga pengelolaan kelas dan
+nilai. Dokumen ini menjadi acuan bersama bagi tim pengembang, penguji, guru, dan pemilik
+proyek selama perancangan, pengembangan, dan pengujian.
+
+1.2 Konvensi Dokumen
+ · Setiap kebutuhan fungsional diberi kode unik REQ-<nomor fitur>.<nomor urut>,
+     misalnya REQ-4.3.1.
+ · Prioritas ditulis dalam tiga tingkat. Tinggi wajib dipenuhi pada rilis pertama, sedangkan
+     Sedang dan Rendah dapat dikerjakan pada iterasi berikutnya.
+ · Kata "harus" menyatakan kebutuhan yang wajib dipenuhi dan dapat diuji.
+ · Angka desimal ditulis dengan koma. Besaran fisika memakai satuan SI, kecuali dinyatakan
+     lain.
+ · Tanda TBD (To Be Determined) menandai hal yang belum diputuskan dan dirangkum
+     pada Lampiran C.
+
+1.3 Target Pembaca dan Saran Membaca
+ · Pengembang membaca seluruh dokumen, terutama Bagian 3, 4, dan 6.
+ · Penguji berfokus pada Bagian 4, Bagian 5, serta data uji acuan pada Bagian 6.2.
+ · Guru dan ahli materi membaca Bagian 2, Bagian 4, dan rumus acuan pada Bagian 6.1
+     untuk memeriksa kebenaran konsep.
+ · Pemilik proyek atau dosen pembimbing membaca Bagian 1 dan 2 untuk memperoleh
+     gambaran umum, lalu Lampiran C untuk keputusan yang masih terbuka.
+
+1.4 Ruang Lingkup Produk
+Sistem adalah aplikasi pembelajaran berbasis web yang membantu siswa memahami GLB dan
+GLBB melalui materi multimedia, simulasi yang nilainya dapat diubah, kalkulator, contoh
+kehidupan sehari-hari, dan kuis. Siswa dapat melihat langsung hubungan antara rumus, gerak
+benda, dan grafik. Guru dapat mengelola materi, soal, dan kelas serta memantau hasil belajar.
+Gerak parabola disertakan sebagai materi pengayaan karena merupakan gabungan GLB pada
+sumbu horizontal dan GLBB pada sumbu vertikal. Hambatan udara, gaya gesek, dan gerak
+melingkar berada di luar ruang lingkup versi 1.0.
+
+                                                  Halaman 4
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Tujuan yang ingin dicapai adalah:
+ · menyediakan media belajar yang memperlihatkan konsep gerak secara visual dan
+     interaktif;
+ · membantu siswa membedakan kecepatan tetap dan percepatan tetap, serta jarak dan
+     perpindahan;
+ · memberikan umpan balik langsung atas jawaban siswa;
+ · menyediakan rekap hasil belajar bagi guru.
+
+1.5 Referensi
+ · IEEE. IEEE Recommended Practice for Software Requirements Specifications (IEEE Std
+     830-1998).
+ · Halliday, D., Resnick, R., dan Walker, J. Fundamentals of Physics. Wiley.
+ · W3C. Web Content Accessibility Guidelines (WCAG) 2.1.
+     https://www.w3.org/TR/WCAG21/
+ · Undang-Undang Republik Indonesia Nomor 27 Tahun 2022 tentang Pelindungan Data
+     Pribadi.
+ · Dokumentasi React.js, https://react.dev
+ · Dokumentasi p5.js, https://p5js.org
+ · Dokumentasi Node.js dan Express.js, https://nodejs.org serta https://expressjs.com
+ · Dokumentasi MySQL, https://dev.mysql.com/doc
+ · Purwarupa kalkulator gerak (kalkulator-gerak.html), dokumen internal tim pengembang.
+
+2. Deskripsi Umum
+2.1 Perspektif Produk
+Sistem merupakan produk baru yang berdiri sendiri. Purwarupa kalkulator gerak yang telah
+dibuat menjadi acuan awal perhitungan dan tampilan simulasi. Arsitektur Sistem terdiri atas
+tiga lapisan, seperti pada Gambar 1. Perhitungan dan animasi simulasi dijalankan di peramban
+pengguna agar responsif, sedangkan akun, konten, kuis, dan nilai dikelola oleh server.
+
+                                                  Halaman 5
+                                      SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+                                      Gambar 1 Arsitektur Sistem
+
+2.2 Fungsi Produk
+ · Registrasi, login, dan pengelolaan akun.
+ · Penyajian materi GLB dan GLBB dalam bentuk teks, gambar, animasi, audio, dan video.
+ · Simulasi dan kalkulator GLB, GLBB, serta gerak parabola.
+ · Contoh penerapan dalam kehidupan sehari-hari beserta langkah penyelesaiannya.
+ · Kuis dengan penilaian otomatis dan pembahasan.
+ · Pengelolaan materi, bank soal, dan kuis oleh guru.
+ · Pengelolaan kelas serta rekap nilai dan progres belajar.
+ · Pengelolaan pengguna dan hak akses oleh admin.
+
+2.3 Kelas dan Karakteristik Pengguna
+
+                        Tabel 1 Kelas Pengguna
+
+Pengguna Karakteristik                                 Tingkat Kepentingan
+                                                       Sedang
+Tamu   Pengunjung tanpa akun. Dapat membuka materi,
+       contoh, dan simulasi, tetapi tidak dapat        Sangat penting,
+       mengerjakan kuis.                               pengguna utama
+
+Siswa  Siswa SMA/SMK yang mempelajari kinematika.      Sangat penting
+       Terbiasa memakai ponsel, dengan kemampuan
+       matematika yang beragam.
+
+Guru   Pengajar fisika yang menyusun materi dan soal,
+       mengelola kelas, dan memantau nilai.
+
+                                      Halaman 6
+          SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Pengguna  Karakteristik                                    Tingkat Kepentingan
+Admin                                                      Penting
+          Pengelola teknis yang mengatur akun, peran, dan
+          cadangan data.
+
+2.4 Lingkungan Operasi
+ · Sisi klien: dua versi utama terbaru Google Chrome, Mozilla Firefox, Microsoft Edge, dan
+     Safari pada komputer maupun ponsel, dengan lebar layar mulai dari 360 piksel.
+ · Sisi server: Node.js versi LTS dengan Express.js pada server Linux.
+ · Basis data: MySQL versi 8.0 ke atas.
+ · Koneksi internet diperlukan untuk memuat halaman, login, dan mengirim jawaban kuis.
+     Simulasi yang sudah dimuat tetap berjalan ketika koneksi terputus.
+
+2.5 Batasan Desain dan Implementasi
+ · Antarmuka dibangun dengan React.js, simulasi dengan p5.js, server dengan Node.js dan
+     Express.js, serta basis data dengan MySQL.
+ · Komunikasi klien dan server memakai REST API dengan format JSON.
+ · Sistem dijalankan melalui peramban tanpa instalasi aplikasi.
+ · Modul perhitungan fisika harus terpisah dari modul tampilan agar dapat diuji secara
+     mandiri.
+ · Model fisika menganggap benda sebagai titik, percepatan tetap, dan hambatan udara
+     diabaikan.
+ · Pengembangan konten mengikuti tahapan MDLC (Multimedia Development Life Cycle),
+     sedangkan pengembangan fungsi perangkat lunak mengikuti prinsip SDLC.
+ · Aset gambar, audio, dan video harus dibuat sendiri atau berlisensi yang mengizinkan
+     penggunaannya.
+
+2.6 Dokumentasi Pengguna
+ · Panduan Siswa: penggunaan materi, simulasi, dan kuis.
+ · Panduan Guru: pengelolaan materi, soal, kelas, dan rekap nilai.
+ · Panduan Admin: pengelolaan akun dan cadangan data.
+ · Petunjuk singkat di setiap halaman simulasi.
+
+2.7 Asumsi dan Ketergantungan
+ · Siswa memiliki akses ke ponsel atau komputer dengan peramban modern.
+ · Siswa telah memahami aljabar dasar. Materi gerak parabola juga memerlukan trigonometri
+     dasar.
+ · Materi dan soal awal disiapkan serta diperiksa oleh guru atau ahli materi sebelum rilis.
+ · Sistem bergantung pada ketersediaan layanan hosting dan layanan pengiriman email.
+
+                                                  Halaman 7
+                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+3. Kebutuhan Antarmuka Eksternal
+
+3.1 Antarmuka Pengguna
+Seluruh halaman menggunakan bahasa Indonesia yang sederhana dan tata letak responsif.
+Halaman utama Sistem tercantum pada Tabel 2.
+
+Halaman               Tabel 2 Daftar Halaman                   Pengguna
+Beranda                                                        Semua
+              Isi Utama
+Materi                                                         Semua
+Simulasi      Pengenalan, pilihan topik, dan tombol mulai      Semua
+              belajar
+Kuis                                                           Siswa
+              Penjelasan bertahap, media, dan contoh soal
+Progres Saya                                                   Siswa
+Dasbor Guru   Formulir masukan, area animasi, grafik, dan      Guru
+              tabel hasil
+Dasbor Admin                                                   Admin
+              Soal, sisa waktu, tombol navigasi, dan
+              pembahasan
+
+              Materi yang selesai dan riwayat nilai
+              Pengelolaan materi, soal, dan kelas serta rekap
+              nilai
+
+              Daftar pengguna, peran, dan log aktivitas
+
+ · Setiap kolom masukan menampilkan nama besaran, simbol, dan satuan.
+ · Pesan kesalahan menyebutkan kolom yang salah dan cara memperbaikinya, misalnya
+
+     "Waktu harus lebih dari 0."
+ · Halaman simulasi menyediakan tombol Jalankan, Jeda, dan Ulangi.
+ · Warna bukan satu-satunya pembeda informasi. Grafik dan garis juga diberi label teks.
+
+3.2 Antarmuka Perangkat Keras
+Sistem tidak memerlukan perangkat keras khusus. Masukan diterima melalui papan ketik,
+tetikus, atau layar sentuh. Pengeras suara atau penyuara telinga hanya diperlukan untuk materi
+yang mengandung audio.
+
+3.3 Antarmuka Perangkat Lunak
+ · React.js untuk membangun antarmuka pengguna.
+ · p5.js untuk menggambar animasi dan grafik pada elemen canvas HTML5.
+ · Node.js dan Express.js untuk menyediakan REST API.
+ · MySQL 8.0 ke atas untuk menyimpan data pengguna, konten, dan nilai.
+ · Layanan email untuk verifikasi akun dan pengaturan ulang kata sandi.
+
+3.4 Antarmuka Komunikasi
+ · Semua komunikasi klien dan server menggunakan HTTPS dengan data JSON.
+
+                                  Halaman 8
+      SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+· Permintaan yang memerlukan otorisasi membawa token JWT (JSON Web Token).
+· Email dikirim melalui SMTP atau API layanan pihak ketiga.
+
+4. Fitur Sistem
+Bagian ini merinci fitur Sistem beserta kebutuhan fungsionalnya. Prioritas setiap fitur
+dirangkum pada Tabel 3.
+
+      Tabel 3 Ringkasan Fitur
+
+Kode  Fitur                                Pengguna     Prioritas
+4.1   Registrasi dan Login                 Semua        Tinggi
+4.2   Materi Pembelajaran Interaktif       Semua        Tinggi
+4.3   Simulasi dan Kalkulator GLB          Semua        Tinggi
+4.4   Simulasi dan Kalkulator GLBB         Semua        Tinggi
+4.5   Simulasi Gerak Parabola (Pengayaan)  Semua        Sedang
+4.6   Contoh dalam Kehidupan Sehari-hari   Semua        Sedang
+4.7   Kuis dan Evaluasi                    Siswa        Tinggi
+4.8   Pengelolaan Materi dan Bank Soal     Guru         Tinggi
+4.9   Kelas, Nilai, dan Progres Belajar    Siswa, Guru  Sedang
+4.10  Pengelolaan Pengguna                 Admin        Sedang
+
+4.1 Registrasi dan Login
+
+4.1.1 Deskripsi dan Prioritas
+Fitur ini memungkinkan siswa membuat akun serta siswa, guru, dan admin masuk ke Sistem
+sesuai perannya. Prioritas fitur ini: Tinggi.
+
+4.1.2 Urutan Stimulus/Respons
+ · Pengunjung mengisi nama, email, dan kata sandi  Sistem memvalidasi data dan
+     mengirim email verifikasi  akun aktif setelah tautan dibuka.
+ · Pengguna memasukkan email dan kata sandi  Sistem memeriksa kredensial  pengguna
+     diarahkan ke halaman sesuai perannya.
+
+4.1.3 Kebutuhan Fungsional
+     REQ-4.1.1: Sistem harus menyediakan formulir registrasi siswa dengan validasi format
+     email dan kata sandi minimal 8 karakter.
+     REQ-4.1.2: Sistem harus mengirim email verifikasi dan menolak login sebelum akun
+     terverifikasi.
+     REQ-4.1.3: Sistem harus menyediakan pengaturan ulang kata sandi melalui tautan email
+     yang berlaku paling lama 60 menit.
+
+      Halaman 9
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+     REQ-4.1.4: Sistem harus menunda login selama 15 menit setelah 5 kali percobaan gagal
+     berturut-turut pada akun yang sama.
+     REQ-4.1.5: Sistem harus mengizinkan Tamu membuka materi, contoh, dan simulasi tanpa
+     login.
+
+4.2 Materi Pembelajaran Interaktif
+4.2.1 Deskripsi dan Prioritas
+Fitur ini menyajikan konsep GLB dan GLBB secara bertahap dengan teks, gambar, animasi,
+audio, dan video. Prioritas fitur ini: Tinggi.
+
+4.2.2 Urutan Stimulus/Respons
+ · Pengguna memilih topik  Sistem menampilkan tujuan pembelajaran dan bagian pertama
+     materi.
+ · Pengguna menekan tombol Coba Simulasi  Sistem membuka simulasi yang sesuai
+     dengan nilai contoh yang sudah terisi.
+ · Siswa menyelesaikan bagian terakhir  Sistem menandai materi sebagai selesai.
+
+4.2.3 Kebutuhan Fungsional
+     REQ-4.2.1: Sistem harus menyediakan sekurang-kurangnya tiga topik: GLB, GLBB, dan
+     pengayaan gerak parabola.
+     REQ-4.2.2: Setiap topik harus memuat tujuan pembelajaran, penjelasan konsep, rumus,
+     arti setiap simbol, dan satuannya.
+     REQ-4.2.3: Sistem harus menampilkan teks, gambar, animasi, audio, dan video pada
+     halaman materi.
+     REQ-4.2.4: Sistem harus menyediakan kendali putar, jeda, dan volume pada audio dan
+     video. Media tidak boleh berputar otomatis dengan suara.
+     REQ-4.2.5: Sistem harus menjelaskan perbedaan jarak dan perpindahan serta kelajuan dan
+     kecepatan.
+     REQ-4.2.6: Sistem harus menyimpan bagian terakhir yang dibuka siswa agar belajar dapat
+     dilanjutkan.
+
+4.3 Simulasi dan Kalkulator GLB
+4.3.1 Deskripsi dan Prioritas
+Fitur ini menghitung dan memperagakan gerak benda dengan kecepatan tetap. Prioritas fitur
+ini: Tinggi.
+
+4.3.2 Urutan Stimulus/Respons
+ · Pengguna mengisi posisi awal, kecepatan, dan waktu, lalu menekan Jalankan  Sistem
+     memvalidasi nilai  Sistem menampilkan hasil, animasi, dan grafik.
+
+                                                 Halaman 10
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+ · Pengguna memasukkan nilai yang tidak sah  Sistem menampilkan pesan kesalahan dan
+     tidak menjalankan animasi.
+
+4.3.3 Kebutuhan Fungsional
+     REQ-4.3.1: Sistem harus menerima posisi awal x0 (-1.000 sampai 1.000 m), kecepatan v
+     (-100 sampai 100 m/s), dan waktu t (lebih dari 0 sampai 3.600 s).
+     REQ-4.3.2: Sistem harus menghitung posisi akhir, perpindahan, dan jarak tempuh
+     berdasarkan rumus pada Bagian 6.1.
+     REQ-4.3.3: Sistem harus dapat menghitung salah satu dari s, v, atau t apabila dua besaran
+     lainnya diketahui, dan menolak pembagian dengan nol.
+     REQ-4.3.4: Sistem harus menampilkan grafik posisi terhadap waktu dan kecepatan
+     terhadap waktu yang bergerak serentak dengan animasi.
+     REQ-4.3.5: Sistem harus menerima kecepatan dalam m/s atau km/jam dan
+     mengonversinya dengan ketentuan 1 m/s = 3,6 km/jam.
+     REQ-4.3.6: Sistem harus menampilkan langkah perhitungan: yang diketahui, rumus,
+     substitusi nilai, dan hasil beserta satuan.
+     REQ-4.3.7: Sistem harus mempercepat pemutaran gerak yang lebih lama dari 5 detik dan
+     memberi keterangan bahwa animasi dipercepat, sementara angka waktu tetap
+     menunjukkan waktu sebenarnya.
+
+4.4 Simulasi dan Kalkulator GLBB
+4.4.1 Deskripsi dan Prioritas
+Fitur ini menghitung dan memperagakan gerak benda dengan percepatan tetap, termasuk gerak
+dipercepat, diperlambat, dan jatuh bebas. Prioritas fitur ini: Tinggi.
+
+4.4.2 Urutan Stimulus/Respons
+ · Pengguna mengisi posisi awal, kecepatan awal, percepatan, dan waktu  Sistem
+     menampilkan hasil, animasi, dan grafik.
+ · Pengguna memasukkan percepatan yang berlawanan arah dengan kecepatan awal 
+     Sistem menandai saat benda berhenti sesaat dan berbalik arah apabila terjadi dalam rentang
+     waktu tersebut.
+ · Pengguna memilih contoh jatuh bebas  Sistem mengisi kecepatan awal 0 dan percepatan
+     9,8 m/s2 dengan arah bawah positif.
+
+4.4.3 Kebutuhan Fungsional
+     REQ-4.4.1: Sistem harus menerima x0 (-1.000 sampai 1.000 m), v0 (-100 sampai 100
+     m/s), a (-50 sampai 50 m/s2), dan t (lebih dari 0 sampai 3.600 s).
+     REQ-4.4.2: Sistem harus menghitung kecepatan akhir, posisi akhir, perpindahan, jarak
+     tempuh, dan kecepatan rata-rata.
+
+                                                 Halaman 11
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+     REQ-4.4.3: Sistem harus menghitung jarak tempuh secara terpisah dari perpindahan
+     apabila benda berbalik arah.
+     REQ-4.4.4: Sistem harus menampilkan waktu dan posisi saat v = 0 apabila terjadi dalam
+     rentang waktu yang dimasukkan.
+     REQ-4.4.5: Sistem harus menyediakan mode pengereman yang menghentikan gerak saat
+     v = 0, sehingga kendaraan tidak bergerak mundur.
+     REQ-4.4.6: Sistem harus menampilkan grafik posisi dan kecepatan terhadap waktu serta
+     langkah perhitungannya.
+     REQ-4.4.7: Sistem harus memungkinkan pengguna membandingkan GLB dan GLBB
+     dalam satu tampilan dengan kecepatan awal dan waktu yang sama.
+
+4.5 Simulasi Gerak Parabola (Pengayaan)
+4.5.1 Deskripsi dan Prioritas
+Fitur ini memperlihatkan gabungan GLB pada sumbu horizontal dan GLBB pada sumbu
+vertikal. Prioritas fitur ini: Sedang.
+
+4.5.2 Urutan Stimulus/Respons
+ · Pengguna mengisi kecepatan awal, sudut, ketinggian awal, dan gravitasi  Sistem
+     menampilkan lintasan, posisi setiap saat, dan tabel hasil.
+
+4.5.3 Kebutuhan Fungsional
+     REQ-4.5.1: Sistem harus menerima v0 (lebih dari 0 sampai 100 m/s),  (0° sampai 90°),
+     h0 (0 sampai 1.000 m), dan g (1 sampai 30 m/s2).
+     REQ-4.5.2: Sistem harus menolak sudut 0° apabila ketinggian awal 0 karena benda tidak
+     melayang.
+     REQ-4.5.3: Sistem harus menghitung waktu ke puncak, tinggi maksimum, waktu di udara,
+     jangkauan, dan laju saat menyentuh tanah.
+     REQ-4.5.4: Sistem harus menggambar lintasan dengan skala yang sama pada sumbu x
+     dan y.
+     REQ-4.5.5: Sistem harus menampilkan komponen kecepatan vx yang tetap dan vy yang
+     berubah selama animasi.
+
+4.6 Contoh dalam Kehidupan Sehari-hari
+4.6.1 Deskripsi dan Prioritas
+Fitur ini mengaitkan konsep gerak dengan peristiwa yang dikenal siswa. Prioritas fitur ini:
+Sedang.
+
+4.6.2 Urutan Stimulus/Respons
+ · Pengguna memilih sebuah contoh  Sistem menampilkan cerita, ilustrasi, data yang
+     diketahui, dan pertanyaan.
+
+                                                 Halaman 12
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+ · Pengguna menekan Lihat Penyelesaian  Sistem menampilkan langkah perhitungan.
+ · Pengguna menekan Coba di Simulasi  Sistem membuka simulasi dengan nilai dari
+
+     contoh tersebut.
+
+4.6.3 Kebutuhan Fungsional
+     REQ-4.6.1: Sistem harus menyediakan paling sedikit dua contoh untuk setiap topik: GLB
+     (eskalator, kereta), GLBB (motor mulai berjalan, mangga jatuh), dan gerak parabola
+     (tendangan bola, bola jatuh dari meja).
+     REQ-4.6.2: Sistem harus menampilkan penyelesaian hanya setelah diminta pengguna.
+     REQ-4.6.3: Sistem harus mengirim nilai contoh ke halaman simulasi tanpa perlu diketik
+     ulang.
+     REQ-4.6.4: Sistem harus menjelaskan penyederhanaan yang dipakai pada setiap contoh,
+     misalnya hambatan udara diabaikan.
+
+4.7 Kuis dan Evaluasi
+4.7.1 Deskripsi dan Prioritas
+Fitur ini mengukur pemahaman siswa dengan penilaian otomatis dan pembahasan. Prioritas
+fitur ini: Tinggi.
+
+4.7.2 Urutan Stimulus/Respons
+ · Siswa memilih kuis  Sistem menampilkan jumlah soal, batas waktu, dan sisa
+     kesempatan  siswa menekan Mulai.
+ · Siswa mengirim jawaban atau waktu habis  Sistem menilai jawaban  Sistem
+     menampilkan nilai dan pembahasan.
+
+4.7.3 Kebutuhan Fungsional
+     REQ-4.7.1: Sistem harus mendukung soal pilihan ganda dan isian angka.
+     REQ-4.7.2: Sistem harus menerima jawaban isian angka dengan toleransi yang ditentukan
+     guru, dengan nilai bawaan 1% dari kunci jawaban.
+     REQ-4.7.3: Sistem harus menerima koma maupun titik sebagai pemisah desimal pada
+     jawaban isian.
+     REQ-4.7.4: Sistem harus menghitung nilai pada skala 0 sampai 100 di sisi server.
+     REQ-4.7.5: Sistem harus menyimpan jawaban secara berkala dan mengirimnya otomatis
+     saat batas waktu habis.
+     REQ-4.7.6: Sistem harus menampilkan jawaban benar dan pembahasan setelah kuis
+     dikirim, bukan sebelumnya.
+     REQ-4.7.7: Sistem harus mengacak urutan soal dan pilihan jawaban apabila diaktifkan
+     oleh guru.
+
+                                                 Halaman 13
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+4.8 Pengelolaan Materi dan Bank Soal
+4.8.1 Deskripsi dan Prioritas
+Fitur ini memungkinkan guru menyusun dan memperbarui konten tanpa mengubah kode
+program. Prioritas fitur ini: Tinggi.
+
+4.8.2 Urutan Stimulus/Respons
+ · Guru menulis atau mengubah materi  Sistem menyimpannya sebagai draf  guru
+     melihat pratinjau dan menerbitkannya.
+ · Guru menambahkan soal, kunci, dan pembahasan  Sistem menyimpan soal di bank soal
+      guru memilih soal untuk kuis.
+
+4.8.3 Kebutuhan Fungsional
+     REQ-4.8.1: Sistem harus memungkinkan guru menambah, mengubah, menghapus,
+     melihat pratinjau, dan menerbitkan materi.
+     REQ-4.8.2: Sistem harus menerima unggahan JPG, PNG, MP3, dan MP4 dengan ukuran
+     paling besar 50 MB per berkas.
+     REQ-4.8.3: Sistem harus mewajibkan kunci jawaban dan pembahasan sebelum soal dapat
+     digunakan.
+     REQ-4.8.4: Sistem harus memungkinkan guru mengatur batas waktu, jumlah kesempatan,
+     dan nilai ketuntasan setiap kuis.
+     REQ-4.8.5: Sistem harus mempertahankan nilai dan jawaban lama ketika soal yang
+     pernah dikerjakan diubah atau dihapus.
+
+4.9 Kelas, Nilai, dan Progres Belajar
+4.9.1 Deskripsi dan Prioritas
+Fitur ini menghubungkan siswa dengan guru dan menyajikan hasil belajar. Prioritas fitur ini:
+Sedang.
+
+4.9.2 Urutan Stimulus/Respons
+ · Guru membuat kelas  Sistem menghasilkan kode kelas  siswa memasukkan kode dan
+     menjadi anggota kelas.
+ · Guru membuka rekap kelas  Sistem menampilkan nilai dan progres setiap siswa  guru
+     mengunduh rekap.
+
+4.9.3 Kebutuhan Fungsional
+     REQ-4.9.1: Sistem harus menghasilkan kode unik untuk setiap kelas dan memungkinkan
+     guru menonaktifkannya.
+     REQ-4.9.2: Sistem harus menampilkan kepada siswa materi yang selesai dan riwayat
+     nilainya sendiri.
+
+                                                 Halaman 14
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+     REQ-4.9.3: Sistem harus menampilkan kepada guru rata-rata, nilai tertinggi, nilai
+     terendah, dan persentase ketuntasan kelas.
+     REQ-4.9.4: Sistem harus menampilkan soal yang paling banyak dijawab salah pada setiap
+     kuis.
+     REQ-4.9.5: Sistem harus memungkinkan guru mengunduh rekap nilai dalam format
+     Excel.
+
+4.10 Pengelolaan Pengguna
+4.10.1 Deskripsi dan Prioritas
+Fitur ini digunakan admin untuk mengatur akun dan hak akses. Prioritas fitur ini: Sedang.
+
+4.10.2 Urutan Stimulus/Respons
+ · Admin mencari pengguna  Sistem menampilkan data akun dan peran  admin
+     mengubah peran atau menonaktifkan akun.
+
+4.10.3 Kebutuhan Fungsional
+     REQ-4.10.1: Sistem harus membedakan hak akses Siswa, Guru, dan Admin.
+     REQ-4.10.2: Sistem harus memungkinkan admin membuat akun guru, mengubah peran,
+     dan menonaktifkan akun.
+     REQ-4.10.3: Sistem harus mencatat login, perubahan peran, dan penghapusan konten
+     pada log aktivitas.
+     REQ-4.10.4: Sistem harus mencegah penonaktifan admin aktif terakhir.
+
+5. Kebutuhan Nonfungsional
+
+5.1 Kebutuhan Performa
+ · Halaman utama harus dapat digunakan dalam waktu paling lama 3 detik pada koneksi 4G.
+ · Hasil perhitungan harus tampil paling lama 0,2 detik setelah tombol ditekan.
+ · Animasi harus berjalan paling sedikit 30 frame per detik pada ponsel kelas menengah.
+ · Sistem harus melayani paling sedikit 100 pengguna aktif bersamaan dengan waktu respons
+     API paling lama 2 detik untuk 95% permintaan.
+
+5.2 Kebutuhan Keselamatan
+ · Animasi tidak boleh berkedip lebih dari tiga kali per detik.
+ · Contoh tidak boleh mendorong siswa melakukan percobaan berbahaya, seperti mengebut
+     atau menjatuhkan benda dari tempat tinggi.
+ · Data nilai dan konten harus dicadangkan setiap hari dan dapat dipulihkan.
+
+5.3 Kebutuhan Keamanan
+ · Kata sandi harus disimpan dalam bentuk hash, misalnya dengan bcrypt.
+
+                                                 Halaman 15
+                      SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+ · Seluruh komunikasi harus menggunakan HTTPS.
+ · Hak akses harus diperiksa di server pada setiap permintaan. Siswa tidak boleh membuka
+
+     nilai siswa lain.
+ · Kunci jawaban tidak boleh dikirim ke peramban sebelum kuis selesai.
+ · Semua masukan harus divalidasi di server untuk mencegah injeksi SQL dan skrip
+
+     berbahaya.
+ · Sistem hanya mengumpulkan data yang diperlukan, yaitu nama, email, kelas, dan hasil
+
+     belajar.
+
+5.4 Atribut Kualitas Perangkat Lunak
+ · Ketepatan: hasil perhitungan tidak boleh berselisih lebih dari 0,01 dari data uji acuan pada
+     Bagian 6.2.
+ · Kemudahan penggunaan: paling sedikit 80% siswa penguji dapat menyelesaikan satu
+     simulasi tanpa bantuan dalam 3 menit.
+ · Aksesibilitas: halaman mengikuti WCAG 2.1 tingkat AA, dapat dioperasikan dengan
+     papan ketik, dan menyediakan teks alternatif serta takarir video.
+ · Keandalan: ketersediaan layanan paling sedikit 99% per bulan di luar pemeliharaan
+     terjadwal.
+ · Kemudahan pemeliharaan: modul perhitungan memiliki pengujian unit untuk seluruh
+     data uji acuan.
+ · Portabilitas: tampilan berfungsi pada lebar layar 360 sampai 1.920 piksel.
+
+5.5 Aturan Bisnis
+ · Kuis hanya dapat dikerjakan oleh siswa yang sudah login.
+ · Jumlah kesempatan bawaan adalah 3 kali dan nilai tertinggi yang dicatat pada rekap.
+ · Nilai ketuntasan bawaan adalah 75 dan dapat diubah oleh guru.
+ · Hanya guru pemilik kelas yang dapat melihat rekap kelas tersebut.
+ · Akun guru hanya dapat dibuat oleh admin.
+
+6. Kebutuhan Lainnya
+
+6.1 Rumus Acuan
+Sistem harus menggunakan rumus pada Tabel 4. GLB merupakan keadaan khusus GLBB
+dengan a = 0.
+
+                      Tabel 4 Rumus Acuan
+
+Gerak  Besaran                    Rumus
+GLB    Perpindahan                s = v × t
+GLB    Posisi                     x = x0 + v × t
+
+                      Halaman 16
+                       SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Gerak     Besaran                  Rumus
+GLBB      Kecepatan akhir          v = v0 + a × t
+GLBB      Perpindahan              s = v0 × t + ½ × a × t2
+GLBB      Kecepatan tanpa waktu    v2 = v02 + 2 × a × s
+GLBB      Waktu saat v = 0         t = -v0 / a, untuk a  0
+Parabola  Komponen kecepatan awal  vx = v0 cos ; v0y = v0 sin 
+Parabola  Posisi                   x = vx × t; y = h0 + v0y × t - ½ × g × t2
+Parabola  Waktu ke puncak          tp = v0y / g
+Parabola  Tinggi maksimum          hmaks = h0 + v0y2 / (2g)
+Parabola  Waktu di udara           T = (v0y + (v0y2 + 2 × g × h0)) / g
+Parabola  Jangkauan                R = vx × T
+
+6.2 Data Uji Acuan
+Tabel 5 digunakan untuk memeriksa ketepatan modul perhitungan. Nilai g adalah 9,8 m/s2 dan
+x0 = 0.
+
+                       Tabel 5 Data Uji Acuan
+
+No Kasus               Masukan                        Hasil yang Diharapkan
+1 GLB: eskalator       v = 0,5 m/s; t = 24 s          s = 12,00 m
+2 GLB: kereta          v = 25 m/s; t = 120 s          s = 3.000,00 m
+3 GLBB: motor          v0 = 0; a = 2,5 m/s2; t = 4 s  v = 10,00 m/s; s = 20,00 m
+
+        dipercepat     v0 = 0; a = 9,8 m/s2; t = 1 s  v = 9,80 m/s; s = 4,90 m
+4 GLBB: jatuh bebas    v0 = 20 m/s; a = -4 m/s2; t =  v = 0,00 m/s; s = 50,00 m
+5 GLBB: pengereman     5 s
+                       v0 = 20 m/s; a = -5 m/s2; t =  v = -10,00 m/s;
+6 GLBB: berbalik arah  6 s                            perpindahan 30,00 m;
+                                                      jarak 50,00 m
+7 Parabola: tendangan  v0 = 20 m/s;  = 30°; h0 = 0    T = 2,04 s; hmaks = 5,10 m;
+        bola                                          R = 35,35 m
+                       v0 = 1,5 m/s;  = 0°; h0 = 0,8  T = 0,40 s; R = 0,61 m
+8 Parabola: bola dari  m
+        meja           GLB atau GLBB; t = 0           Ditolak dengan pesan
+                                                      kesalahan
+9 Validasi waktu        = 0°; h0 = 0                  Ditolak dengan pesan
+                                                      kesalahan
+10 Validasi sudut
+
+                       Halaman 17
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+6.3 Kebutuhan Data, Hukum, dan Bahasa
+
+ · Data nilai disimpan selama akun aktif. Pengguna dapat meminta penghapusan akun beserta
+     data pribadinya.
+
+ · Pemrosesan data pribadi siswa harus mengikuti Undang-Undang Nomor 27 Tahun 2022,
+     termasuk persetujuan orang tua atau wali untuk pengguna yang masih anak.
+
+ · Sistem harus menyediakan halaman Kebijakan Privasi serta Syarat dan Ketentuan.
+ · Versi 1.0 hanya mendukung bahasa Indonesia.
+
+                                                 Halaman 18
+                            SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Lampiran A: Daftar Istilah
+
+Istilah         Definisi
+API
+                Antarmuka yang menghubungkan satu perangkat lunak dengan
+GLB             perangkat lunak lain.
+
+GLBB            Gerak Lurus Beraturan, yaitu gerak pada lintasan lurus dengan
+                kecepatan tetap.
+Gerak parabola
+                Gerak Lurus Berubah Beraturan, yaitu gerak pada lintasan lurus
+Jarak           dengan percepatan tetap.
+Perpindahan
+                Gerak dengan lintasan melengkung yang menggabungkan GLB
+Kecepatan       horizontal dan GLBB vertikal.
+Percepatan
+JWT             Panjang seluruh lintasan yang ditempuh benda.
+MDLC
+                Perubahan posisi benda dari titik awal ke titik akhir, termasuk
+REQ             arahnya.
+SDLC
+                Perpindahan per satuan waktu, termasuk arahnya.
+SRS
+                Perubahan kecepatan per satuan waktu.
+TBD
+                JSON Web Token, format token untuk autentikasi dan otorisasi.
+
+                Multimedia Development Life Cycle, tahapan pengembangan
+                produk multimedia.
+
+                Kode unik untuk satu kebutuhan fungsional.
+
+                Software Development Life Cycle, tahapan pengembangan
+                perangkat lunak.
+
+                Software Requirements Specification, spesifikasi kebutuhan
+                perangkat lunak.
+
+                To Be Determined, hal yang belum ditentukan.
+
+                            Halaman 19
+                                                  SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Lampiran B: Model Analisis
+Gambar 2 menunjukkan hubungan pengguna dengan fungsi utama. Siswa, Guru, dan Admin
+juga dapat menggunakan fungsi Tamu. Pada gambar, pewarisan hanya digambarkan untuk
+Siswa agar diagram mudah dibaca.
+
+          Gambar 2 Diagram Use Case
+
+Entitas utama basis data tercantum pada Tabel 6. Diagram hubungan entitas yang rinci disusun
+pada dokumen perancangan sistem.
+
+          Tabel 6 Entitas Utama
+
+Entitas   Atribut Utama                      Relasi
+Pengguna
+          id, nama, email, hash kata sandi,  Guru memiliki banyak Kelas;
+Kelas     peran, status                      Siswa memiliki banyak
+                                             Percobaan Kuis
+
+          id, nama, kode, id guru, status    Memiliki banyak Anggota
+                                             Kelas
+
+                         Halaman 20
+                SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Entitas         Atribut Utama                          Relasi
+Anggota Kelas   id kelas, id siswa, tanggal bergabung  Menghubungkan Kelas dan
+Materi                                                 Siswa
+Progres Materi  id, judul, topik, isi, status terbit   Memiliki banyak Progres
+Soal                                                   Materi
+Kuis            id siswa, id materi, bagian terakhir,  Menghubungkan Siswa dan
+Soal Kuis       status                                 Materi
+Percobaan Kuis  id, topik, jenis, pertanyaan, kunci,   Dapat dipakai pada banyak Kuis
+Jawaban         toleransi, pembahasan
+Log Aktivitas   id, judul, batas waktu, kesempatan,    Memiliki banyak Soal dan
+                nilai ketuntasan                       Percobaan Kuis
+                id kuis, id soal, urutan               Menghubungkan Kuis dan Soal
+                id, id siswa, id kuis, waktu mulai,    Memiliki banyak Jawaban
+                waktu selesai, nilai
+                id percobaan, id soal, isi jawaban,    Milik satu Percobaan Kuis
+                benar atau salah
+                id, id pengguna, aktivitas, waktu      Milik satu Pengguna
+
+                Halaman 21
+SRS Pembelajaran Interaktif Fisika GLB dan GLBB
+
+Lampiran C: Daftar Hal yang Belum Ditentukan                     Terkait Bagian
+                                                                 2.3, 4.2
+ No Keterangan (TBD)
+                                                                 4.4, 6.2
+ 1 Jenjang, kelas, dan capaian pembelajaran sasaran perlu        5.5
+          dipastikan bersama guru. Dokumen ini mengasumsikan     5.1
+          SMA/SMK.                                               2.7, 3.3
+                                                                 6.3
+ 2 Nilai g yang dipakai pada materi dan soal, yaitu 9,8 atau 10  2.7
+          m/s2. Dokumen ini memakai 9,8 m/s2.
+
+ 3 Nilai ketuntasan, jumlah kesempatan kuis, dan cara mencatat
+          nilai perlu disetujui guru.
+
+ 4 Target jumlah pengguna bersamaan perlu disesuaikan dengan
+          jumlah siswa sekolah mitra.
+
+ 5 Penyedia hosting dan layanan email.
+
+ 6 Mekanisme persetujuan orang tua atau wali untuk akun siswa.
+
+ 7 Ahli materi dan ahli media yang memeriksa isi sebelum rilis.
+
+Halaman 22
+
