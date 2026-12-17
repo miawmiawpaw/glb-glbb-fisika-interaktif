@@ -11,7 +11,7 @@ const same = (a, b) => a === b || (Number.isNaN(a) && Number.isNaN(b))
  * inputMode="text" untuk besaran yang boleh negatif (keypad desimal iOS tak punya tanda minus).
  * unit: teks satuan (addon) atau elemen (mis. pilihan satuan) + unitLabel untuk label.
  */
-export default function NumberField({ name, label, symbol, unit, unitLabel, value, onChange, error, hint, placeholder, inputMode = 'decimal', initialText }) {
+export default function NumberField({ name, label, symbol, unit, unitLabel, value, onChange, error, hint, placeholder, inputMode = 'decimal', initialText, slider }) {
   const [text, setText] = useState(() => initialText ?? toText(value))
   // Nilai dari luar berubah (query string, hasil hitung) -> sinkronkan teks.
   const [seen, setSeen] = useState(value)
@@ -44,7 +44,7 @@ export default function NumberField({ name, label, symbol, unit, unitLabel, valu
               const n = parseDecimal(e.target.value)
               onChange(n, e.target.value)
             }}
-            className={`font-mono tabular-nums ${typeof unit === 'string' ? 'pr-16' : ''}`}
+            className={`scroll-mb-20 font-mono tabular-nums ${typeof unit === 'string' ? 'pr-16' : ''}`}
           />
           {typeof unit === 'string' && (
             <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-14 items-center justify-center rounded-r-lg border-l bg-muted font-mono text-sm text-muted-foreground">
@@ -54,6 +54,24 @@ export default function NumberField({ name, label, symbol, unit, unitLabel, valu
         </div>
         {typeof unit !== 'string' && unit}
       </div>
+      {slider && (
+        // Posisi thumb saja yang dijepit; teks ketikan tidak diubah sampai slider digeser.
+        <input
+          type="range"
+          min={slider[0]}
+          max={slider[1]}
+          step={slider[2]}
+          value={Math.min(slider[1], Math.max(slider[0], parseDecimal(text) || 0))}
+          aria-label={`Geser ${label.toLowerCase()}`}
+          aria-valuetext={text.trim() ? [text, unitText].filter(Boolean).join(' ') : 'kosong'}
+          onChange={(e) => {
+            const n = Number(e.target.value)
+            setText(toText(n))
+            onChange(n, toText(n))
+          }}
+          className={`block h-6 w-full cursor-pointer rounded-md accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/80 pointer-coarse:h-11 ${text.trim() ? '' : 'opacity-50'}`}
+        />
+      )}
       {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
       {error && <p id={`${id}-error`} className="text-sm font-medium text-destructive">{error}</p>}
     </div>

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowDown, OctagonMinus, Pause, Play, RotateCcw } from 'lucide-react'
+import { ArrowDown, OctagonMinus } from 'lucide-react'
 import { glb, parseDecimal } from '@glb/physics'
 import { Button } from '@/components/ui/button'
+import CountUp from '@/components/CountUp.jsx'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Toggle } from '@/components/ui/toggle'
 import MotionGraph from '@/sim/MotionGraph.jsx'
 import NumberField from '@/sim/NumberField.jsx'
+import RunControls from '@/sim/RunControls.jsx'
 import StepsPanel from '@/sim/StepsPanel.jsx'
 import Track from '@/sim/Track.jsx'
 import { fixed } from '@/sim/format.js'
@@ -21,10 +23,10 @@ const segment = (on) =>
     on ? 'bg-background font-bold text-primary shadow-sm' : 'font-medium text-muted-foreground hover:text-foreground'
   }`
 const fields = [
-  { name: 'x0', label: 'Posisi awal', symbol: 'x₀', unit: 'm', inputMode: 'text', hint: '−1000 sampai 1000' },
-  { name: 'v0', label: 'Kecepatan awal', symbol: 'v₀', unit: 'm/s', inputMode: 'text', hint: '−100 sampai 100. Negatif = bergerak ke kiri' },
-  { name: 'a', label: 'Percepatan', symbol: 'a', unit: 'm/s²', inputMode: 'text', hint: '−50 sampai 50' },
-  { name: 't', label: 'Waktu', symbol: 't', unit: 's', hint: 'Lebih dari 0, maksimal 3600' },
+  { name: 'x0', label: 'Posisi awal', symbol: 'x₀', unit: 'm', inputMode: 'text', hint: '−1000 sampai 1000', slider: [-100, 100, 1] },
+  { name: 'v0', label: 'Kecepatan awal', symbol: 'v₀', unit: 'm/s', inputMode: 'text', hint: '−100 sampai 100. Negatif = bergerak ke kiri', slider: [-50, 50, 1] },
+  { name: 'a', label: 'Percepatan', symbol: 'a', unit: 'm/s²', inputMode: 'text', hint: '−50 sampai 50', slider: [-20, 20, 0.1] },
+  { name: 't', label: 'Waktu', symbol: 't', unit: 's', hint: 'Lebih dari 0, maksimal 3600', slider: [0.5, 30, 0.5] },
 ]
 
 export default function SimGlbb() {
@@ -91,14 +93,14 @@ export default function SimGlbb() {
   }, [run, compare])
 
   const rows = run && [
-    ['Waktu (t)', `${fixed(run.t)} s`, `${fixed(run.t)} s`],
-    ['Posisi awal (x₀)', `${fixed(run.x0)} m`, `${fixed(run.x0)} m`],
-    ['Percepatan (a)', `${fixed(run.a)} m/s²`, `${fixed(0)} m/s²`],
-    ['Kecepatan akhir (v)', `${fixed(run.v)} m/s`, `${fixed(run.v0)} m/s`],
-    ['Posisi akhir (x)', `${fixed(run.x)} m`, `${fixed(view.ref.x)} m`],
-    ['Perpindahan (s)', `${fixed(run.s)} m`, `${fixed(view.ref.s)} m`],
-    ['Jarak tempuh', `${fixed(run.distance)} m`, `${fixed(view.ref.distance)} m`],
-    ['Kecepatan rata-rata', `${fixed(run.vAvg)} m/s`, `${fixed(run.v0)} m/s`],
+    ['Waktu (t)', 's', run.t, run.t],
+    ['Posisi awal (x₀)', 'm', run.x0, run.x0],
+    ['Percepatan (a)', 'm/s²', run.a, 0],
+    ['Kecepatan akhir (v)', 'm/s', run.v, run.v0],
+    ['Posisi akhir (x)', 'm', run.x, view.ref.x],
+    ['Perpindahan (s)', 'm', run.s, view.ref.s],
+    ['Jarak tempuh', 'm', run.distance, view.ref.distance],
+    ['Kecepatan rata-rata', 'm/s', run.vAvg, run.v0],
   ]
 
   return (
@@ -109,13 +111,13 @@ export default function SimGlbb() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-11rem)] lg:self-start lg:overflow-y-auto">
           <Card className="gap-0 py-0">
             <CardHeader className="border-b py-4">
               <CardTitle><h2 className="type-h3 text-primary">Pengaturan</h2></CardTitle>
             </CardHeader>
             <CardContent className="py-5">
-              <form noValidate onSubmit={start} className="space-y-6">
+              <form id="sim-form" noValidate onSubmit={start} className="space-y-6">
                 <nav aria-label="Jenis gerak">
                   <p className="mb-2 text-sm font-semibold">Jenis gerak</p>
                   <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
@@ -142,7 +144,6 @@ export default function SimGlbb() {
                     </Toggle>
                   </div>
                   {freeFall && <p role="status" className="text-sm text-muted-foreground">Jatuh bebas: v₀ = 0, a = 9,8 m/s² (arah bawah positif).</p>}
-                  {brake && <p className="text-sm text-muted-foreground">Benda tetap diam setelah kecepatannya 0.</p>}
                 </div>
 
                 <div className="space-y-4">
@@ -161,15 +162,8 @@ export default function SimGlbb() {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <Button type="submit" className="col-span-2 h-11"><Play data-icon="inline-start" /> Jalankan</Button>
-                  <Button type="button" variant="outline" className="h-11" disabled={!run || (!playing && (tSim === 0 || tSim >= run.t))} onClick={playing ? pause : play}>
-                    {playing || tSim === 0 || tSim >= run?.t
-                      ? <><Pause data-icon="inline-start" /> Jeda</>
-                      : <><Play data-icon="inline-start" /> Lanjutkan</>}
-                  </Button>
-                  <Button type="button" variant="ghost" className="h-11" disabled={!run} onClick={replay}><RotateCcw data-icon="inline-start" /> Ulangi</Button>
-                </div>
+                {/* Enter-to-run; tombol Jalankan yang terlihat ada di RunControls. */}
+                <button type="submit" hidden />
               </form>
             </CardContent>
           </Card>
@@ -217,11 +211,11 @@ export default function SimGlbb() {
                         </TableHeader>
                       )}
                       <TableBody>
-                        {rows.map(([k, value, ref]) => (
+                        {rows.map(([k, u, value, ref]) => (
                           <TableRow key={k}>
                             <TableHead scope="row" className="h-auto py-2 whitespace-normal">{k}</TableHead>
-                            <TableCell className="text-right font-mono tabular-nums">{value}</TableCell>
-                            {compare && <TableCell className="text-right font-mono tabular-nums">{ref}</TableCell>}
+                            <TableCell className="text-right font-mono tabular-nums"><CountUp value={value} format={(n) => `${fixed(n)} ${u}`} /></TableCell>
+                            {compare && <TableCell className="text-right font-mono tabular-nums"><CountUp value={ref} format={(n) => `${fixed(n)} ${u}`} /></TableCell>}
                           </TableRow>
                         ))}
                       </TableBody>
@@ -238,6 +232,8 @@ export default function SimGlbb() {
           )}
         </div>
       </div>
+
+      <RunControls hasRun={!!run} tEnd={run?.t} {...{ playing, tSim, play, pause, replay }} />
     </div>
   )
 }

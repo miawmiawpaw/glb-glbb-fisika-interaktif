@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import NumberField from './NumberField.jsx'
 
@@ -13,6 +13,22 @@ describe('NumberField', () => {
     await userEvent.type(input, '2,5')
     expect(onChange).toHaveBeenLastCalledWith(2.5, '2,5')
     expect(input.value).toBe('2,5')
+  })
+
+  it('slider: teks di luar rentang/kosong tidak diubah, geser menulis ke kolom', () => {
+    const onChange = vi.fn()
+    render(<NumberField name="v" label="Kecepatan" symbol="v" unit="m/s" value={NaN} initialText="999" slider={[-30, 30, 0.5]} onChange={onChange} />)
+    const input = screen.getByRole('textbox')
+    const range = screen.getByRole('slider', { name: 'Geser kecepatan' })
+    expect(input.value).toBe('999')
+    expect(range.value).toBe('30')
+    fireEvent.change(input, { target: { value: '' } })
+    expect(input.value).toBe('')
+    fireEvent.change(input, { target: { value: '2,5' } })
+    expect(range.value).toBe('2.5')
+    fireEvent.change(range, { target: { value: '7.5' } })
+    expect(input.value).toBe('7,5')
+    expect(onChange).toHaveBeenLastCalledWith(7.5, '7,5')
   })
 
   it('menampilkan error terhubung lewat aria-describedby', () => {

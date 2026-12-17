@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Pause, Play, RotateCcw } from 'lucide-react'
 import { parseDecimal } from '@glb/physics'
-import { Button } from '@/components/ui/button'
+import CountUp from '@/components/CountUp.jsx'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table'
 import NumberField from '@/sim/NumberField.jsx'
+import RunControls from '@/sim/RunControls.jsx'
 import StepsPanel from '@/sim/StepsPanel.jsx'
 import Trajectory from '@/sim/Trajectory.jsx'
 import { fixed } from '@/sim/format.js'
@@ -17,10 +17,10 @@ const segment = (on) =>
     on ? 'bg-background font-bold text-primary shadow-sm' : 'font-medium text-muted-foreground hover:text-foreground'
   }`
 const fields = [
-  { name: 'v0', label: 'Kecepatan awal', symbol: 'v₀', unit: 'm/s', hint: 'Lebih dari 0, maksimal 100' },
-  { name: 'thetaDeg', label: 'Sudut', symbol: 'θ', unit: '°', hint: '0 sampai 90. Sudut 0 butuh ketinggian awal lebih dari 0' },
-  { name: 'h0', label: 'Ketinggian awal', symbol: 'h₀', unit: 'm', hint: '0 sampai 1000' },
-  { name: 'g', label: 'Percepatan gravitasi', symbol: 'g', unit: 'm/s²', hint: '1 sampai 30. Di Bumi 9,8' },
+  { name: 'v0', label: 'Kecepatan awal', symbol: 'v₀', unit: 'm/s', hint: 'Lebih dari 0, maksimal 100', slider: [1, 100, 1] },
+  { name: 'thetaDeg', label: 'Sudut', symbol: 'θ', unit: '°', hint: '0 sampai 90. Sudut 0 butuh ketinggian awal lebih dari 0', slider: [0, 90, 1] },
+  { name: 'h0', label: 'Ketinggian awal', symbol: 'h₀', unit: 'm', hint: '0 sampai 1000', slider: [0, 100, 1] },
+  { name: 'g', label: 'Percepatan gravitasi', symbol: 'g', unit: 'm/s²', hint: '1 sampai 30. Di Bumi 9,8', slider: [1, 30, 0.1] },
 ]
 
 export default function SimParabola() {
@@ -53,11 +53,11 @@ export default function SimParabola() {
   const replay = () => { reset(); setRunId((n) => n + 1) }
 
   const rows = run && [
-    ['Waktu ke puncak (t puncak)', `${fixed(run.tPeak)} s`],
-    ['Tinggi maksimum (h maks)', `${fixed(run.hMax)} m`],
-    ['Waktu terbang (T)', `${fixed(run.T)} s`],
-    ['Jangkauan (R)', `${fixed(run.R)} m`],
-    ['Kecepatan saat mendarat', `${fixed(run.vImpact)} m/s`],
+    ['Waktu ke puncak (t puncak)', run.tPeak, 's'],
+    ['Tinggi maksimum (h maks)', run.hMax, 'm'],
+    ['Waktu terbang (T)', run.T, 's'],
+    ['Jangkauan (R)', run.R, 'm'],
+    ['Kecepatan saat mendarat', run.vImpact, 'm/s'],
   ]
 
   return (
@@ -68,13 +68,13 @@ export default function SimParabola() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-11rem)] lg:self-start lg:overflow-y-auto">
           <Card className="gap-0 py-0">
             <CardHeader className="border-b py-4">
               <CardTitle><h2 className="type-h3 text-primary">Pengaturan</h2></CardTitle>
             </CardHeader>
             <CardContent className="py-5">
-              <form noValidate onSubmit={start} className="space-y-6">
+              <form id="sim-form" noValidate onSubmit={start} className="space-y-6">
                 <nav aria-label="Jenis gerak">
                   <p className="mb-2 text-sm font-semibold">Jenis gerak</p>
                   <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
@@ -97,15 +97,8 @@ export default function SimParabola() {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <Button type="submit" className="col-span-2 h-11"><Play data-icon="inline-start" /> Jalankan</Button>
-                  <Button type="button" variant="outline" className="h-11" disabled={!run || (!playing && (tSim === 0 || tSim >= run.T))} onClick={playing ? pause : play}>
-                    {playing || tSim === 0 || tSim >= run?.T
-                      ? <><Pause data-icon="inline-start" /> Jeda</>
-                      : <><Play data-icon="inline-start" /> Lanjutkan</>}
-                  </Button>
-                  <Button type="button" variant="ghost" className="h-11" disabled={!run} onClick={replay}><RotateCcw data-icon="inline-start" /> Ulangi</Button>
-                </div>
+                {/* Enter-to-run; tombol Jalankan yang terlihat ada di RunControls. */}
+                <button type="submit" hidden />
               </form>
             </CardContent>
           </Card>
@@ -124,10 +117,10 @@ export default function SimParabola() {
                   <CardContent>
                     <Table>
                       <TableBody>
-                        {rows.map(([k, value]) => (
+                        {rows.map(([k, value, u]) => (
                           <TableRow key={k}>
                             <TableHead scope="row" className="h-auto py-2 whitespace-normal">{k}</TableHead>
-                            <TableCell className="text-right font-mono tabular-nums">{value}</TableCell>
+                            <TableCell className="text-right font-mono tabular-nums"><CountUp value={value} format={(n) => `${fixed(n)} ${u}`} /></TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -144,6 +137,8 @@ export default function SimParabola() {
           )}
         </div>
       </div>
+
+      <RunControls hasRun={!!run} tEnd={run?.T} {...{ playing, tSim, play, pause, replay }} />
     </div>
   )
 }
