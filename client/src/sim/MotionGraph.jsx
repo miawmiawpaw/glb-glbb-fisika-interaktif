@@ -81,7 +81,8 @@ function sketch(p, getProps) {
       const [te, ye] = s.points[s.points.length - 1]
       let ly = Y(ye)
       // Label garis tidak boleh bertumpuk.
-      while (placed.some((o) => Math.abs(o - ly) < 14)) ly += ly > m.t + ih / 2 ? -14 : 14
+      const step = ly > m.t + ih / 2 ? -14 : 14 // arah tetap, agar loop pasti berhenti
+      while (placed.some((o) => Math.abs(o - ly) < 14)) ly += step
       placed.push(ly)
       ctx.setLineDash([])
       label(s.label, X(te) + 8, ly, s.color, p.LEFT, p.BOLD)

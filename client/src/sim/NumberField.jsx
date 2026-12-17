@@ -11,8 +11,8 @@ const same = (a, b) => a === b || (Number.isNaN(a) && Number.isNaN(b))
  * inputMode="text" untuk besaran yang boleh negatif (keypad desimal iOS tak punya tanda minus).
  * unit: teks satuan (addon) atau elemen (mis. pilihan satuan) + unitLabel untuk label.
  */
-export default function NumberField({ name, label, symbol, unit, unitLabel, value, onChange, error, hint, placeholder, inputMode = 'decimal' }) {
-  const [text, setText] = useState(() => toText(value))
+export default function NumberField({ name, label, symbol, unit, unitLabel, value, onChange, error, hint, placeholder, inputMode = 'decimal', initialText }) {
+  const [text, setText] = useState(() => initialText ?? toText(value))
   // Nilai dari luar berubah (query string, hasil hitung) -> sinkronkan teks.
   const [seen, setSeen] = useState(value)
   if (!same(seen, value)) {

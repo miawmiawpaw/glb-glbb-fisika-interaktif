@@ -21,10 +21,10 @@ const segment = (on) =>
     on ? 'bg-background font-bold text-primary shadow-sm' : 'font-medium text-muted-foreground hover:text-foreground'
   }`
 const fields = [
-  { name: 'x0', label: 'Posisi awal', symbol: 'x₀', unit: 'm', inputMode: 'text', hint: '−1.000 sampai 1.000' },
+  { name: 'x0', label: 'Posisi awal', symbol: 'x₀', unit: 'm', inputMode: 'text', hint: '−1000 sampai 1000' },
   { name: 's', label: 'Perpindahan', symbol: 's', unit: 'm', inputMode: 'text', hint: 'Kosongkan bila ingin dihitung', solve: true },
   { name: 'v', label: 'Kecepatan', symbol: 'v', inputMode: 'text', hint: '−100 sampai 100 m/s. Negatif = bergerak ke kiri' },
-  { name: 't', label: 'Waktu', symbol: 't', unit: 's', hint: 'Lebih dari 0, maksimal 3.600' },
+  { name: 't', label: 'Waktu', symbol: 't', unit: 's', hint: 'Lebih dari 0, maksimal 3600' },
 ]
 
 export default function SimGlb() {
@@ -122,6 +122,7 @@ export default function SimGlb() {
                       {...f}
                       {...(f.name === 'v' && { unit: unitSelect, unitLabel: unit })}
                       value={parseDecimal(text[f.name])}
+                      initialText={text[f.name]}
                       error={errors[f.name]}
                       onChange={(_, raw) => setText((prev) => ({ ...prev, [f.name]: raw }))}
                     />

@@ -26,7 +26,7 @@ export default function usePlayback(durationReal) {
     let raf
     let last = performance.now()
     const frame = (now) => {
-      tRef.current = Math.min(durationReal, tRef.current + ((now - last) / 1000) * speedup)
+      tRef.current = Math.max(0, Math.min(durationReal, tRef.current + ((now - last) / 1000) * speedup))
       last = now
       setTSim(tRef.current)
       if (tRef.current >= durationReal) setPlaying(false)

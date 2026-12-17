@@ -22,6 +22,9 @@ export function computeGlb(text, mode, unit) {
     try {
       ;({ s, v, t } = solveGLB(q))
     } catch (e) {
+      // Pembagian nol ditempel ke kolom pembaginya.
+      if (unknown === 'v' && q.t === 0) return { errors: { t: e.message } }
+      if (unknown === 't' && q.v === 0) return { errors: { v: e.message } }
       return { error: e.message }
     }
   }
