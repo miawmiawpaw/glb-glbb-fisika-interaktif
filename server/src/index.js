@@ -1,6 +1,4 @@
-import express from 'express';
-import 'dotenv/config';
+import app from './app.js';
 
-const app = express();
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
-app.listen(process.env.PORT || 3000);
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`Server berjalan di http://localhost:${port}`));
