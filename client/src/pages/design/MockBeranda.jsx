@@ -1,4 +1,4 @@
-// Mockup statis Beranda (data dummy, belum terhubung API).
+// Beranda (statis). Dipakai oleh pages/Beranda.jsx dan /_design/beranda.
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, MonitorPlay, Lightbulb, ClipboardCheck } from 'lucide-react'
 import Hero from '@/components/Hero'
@@ -97,7 +97,6 @@ const topics = [
     description: 'Kecepatan tetap, jarak yang ditempuh tiap detik selalu sama.',
     formula: 'x = x₀ + v·t',
     visual: <Mini dots={[0, 1, 2, 3, 4, 5, 6].map((i) => [14 + i * 42, 28])} />,
-    progress: 100,
     to: '/materi/glb',
   },
   {
@@ -106,7 +105,6 @@ const topics = [
     description: 'Ada percepatan tetap, kecepatan bertambah atau berkurang secara teratur.',
     formula: ['v = v₀ + a·t', 'x = x₀ + v₀t + ½at²'],
     visual: <Mini dots={[0, 1, 2, 3, 4, 5, 6].map((i) => [14 + 7.3 * i * i, 28])} />,
-    progress: 40,
     to: '/materi/glbb',
   },
   {
@@ -115,7 +113,6 @@ const topics = [
     description: 'Gabungan GLB mendatar dan GLBB vertikal karena gravitasi.',
     formula: 'y = h₀ + v₀ sinθ·t − ½gt²',
     visual: <Mini arc dots={[0, 1, 2, 3, 4, 5, 6].map((i) => { const x = 14 + i * 42; const u = (x - 140) / 126; return [x, 40 - 33 * (1 - u * u)] })} />,
-    progress: 0,
     to: '/materi/parabola',
   },
 ]

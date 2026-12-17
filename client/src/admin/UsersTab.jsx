@@ -146,7 +146,7 @@ export default function UsersTab() {
           {data.length >= 100 && <p className="text-xs text-muted-foreground">Menampilkan 100 akun terbaru. Gunakan pencarian untuk menemukan akun lain.</p>}
         </>
       )}
-      {creating && <NewTeacher onCreated={done} onClose={() => setCreating(false)} />}
+      {creating && <NewTeacher onCreated={() => { setInput(''); setQ(''); done() }} onClose={() => setCreating(false)} />}
       {confirm && <Confirm {...confirm} onDone={done} onClose={() => setConfirm(null)} />}
     </div>
   )

@@ -3,6 +3,8 @@
 const zero = (n, d) => (Math.abs(n) < 0.5 / 10 ** d ? 0 : n)
 export const fmt = (n, d = 2) => zero(n, d).toLocaleString('id-ID', { maximumFractionDigits: d })
 export const fixed = (n, d = 2) => zero(n, d).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d })
+// Label tick: nilainya sudah bulat (niceTicks), jadi jangan dipangkas 2 desimal (step < 0,01 jadi label kembar).
+export const tick = (n) => fmt(n, 10)
 // Bilangan negatif di substitusi diberi kurung: (−2)
 export const term = (n) => (n < 0 ? `(${fmt(n)})` : fmt(n))
 

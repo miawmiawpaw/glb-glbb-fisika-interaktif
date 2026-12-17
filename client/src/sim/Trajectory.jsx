@@ -2,13 +2,14 @@ import { useMemo } from 'react'
 import { Gauge } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import P5Canvas from './P5Canvas.jsx'
-import { fixed, fmt, niceTicks } from './format.js'
+import { fixed, fmt, niceTicks, tick } from './format.js'
 import { palette } from './palette.js'
 
 function sketch(p, getProps) {
   p.draw = () => {
     const { run, t } = getProps()
-    const m = { l: 52, r: 58, t: 58, b: 34 }
+    // Margin memuat panah 48 px + labelnya di tiap ujung lintasan.
+    const m = { l: 52, r: 78, t: 72, b: 72 }
     const w = p.width - m.l - m.r
     const h = p.height - m.t - m.b
     // Satu faktor untuk x dan y, agar sudut dan bentuk lintasan tidak terdistorsi.
@@ -37,13 +38,13 @@ function sketch(p, getProps) {
       p.stroke(palette.axis)
       p.strokeWeight(1)
       p.line(X(v), Y(0), X(v), Y(0) + 6)
-      label(fmt(v) + (v === xs[xs.length - 1] ? ' m' : ''), X(v), Y(0) + 19, palette.axis)
+      label(tick(v) + (v === xs[xs.length - 1] ? ' m' : ''), X(v), Y(0) + 19, palette.axis)
     }
     for (const v of ticks(h / scale, h * 1.6).filter((v) => v > 0 && v * scale <= h + 1)) {
       p.stroke(palette.axis)
       p.strokeWeight(1)
       p.line(m.l - 6, Y(v), m.l, Y(v))
-      label(fmt(v), m.l - 9, Y(v), palette.axis, p.RIGHT)
+      label(tick(v), m.l - 9, Y(v), palette.axis, p.RIGHT)
     }
 
     const path = (until) => {
@@ -116,7 +117,7 @@ export default function Trajectory({ run, t, speedup }) {
           </Badge>
         )}
       </div>
-      <P5Canvas sketch={sketch} props={props} height={340} />
+      <P5Canvas sketch={sketch} props={props} height={390} />
       <p className="px-3 pb-2 text-xs text-muted-foreground">
         Bulatan oranye = benda. Panah penuh = vx (tetap), panah putus-putus = vy (berubah; vy negatif = ke bawah). Skala mendatar dan tegak sama.
       </p>

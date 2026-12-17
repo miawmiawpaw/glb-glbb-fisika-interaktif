@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import P5Canvas from './P5Canvas.jsx'
-import { fmt, niceTicks } from './format.js'
+import { fmt, niceTicks, tick } from './format.js'
 import { palette } from './palette.js'
 
 const MONO = 'JetBrains Mono'
@@ -55,12 +55,12 @@ function sketch(p, getProps) {
     for (const v of yt.list) {
       line(v === 0 ? strong : faint, 1)
       p.line(m.l, Y(v), m.l + iw, Y(v))
-      label(fmt(v), m.l - 6, Y(v), palette.axis, p.RIGHT)
+      label(tick(v), m.l - 6, Y(v), palette.axis, p.RIGHT)
     }
     for (const t of xt.list) {
       line(faint, 1)
       p.line(X(t), m.t, X(t), m.t + ih)
-      label(fmt(t), X(t), m.t + ih + 13, palette.axis, p.CENTER)
+      label(tick(t), X(t), m.t + ih + 13, palette.axis, p.CENTER)
     }
     line(strong, 1)
     p.line(m.l, m.t, m.l, m.t + ih)

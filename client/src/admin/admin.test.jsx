@@ -55,4 +55,17 @@ it('buat guru menampilkan error per kolom', async () => {
 it('log aktivitas berlabel Indonesia', async () => {
   show({ 'GET /api/admin/logs': res([{ id: 1, action: 'role_change', target: 'user:2 siswa->guru', createdAt: '2026-12-17T03:00:00Z', user: null }]) }, 'log')
   expect(await screen.findByText('Ubah peran')).toBeTruthy()
+  expect(screen.getByText('Pengguna #2: Siswa → Guru')).toBeTruthy()
+})
+
+it('buat guru mengosongkan filter pencarian', async () => {
+  show({ 'GET /api/admin/users?q=zzz': res([]), 'POST /api/admin/users': res({ id: 3 }, 201) })
+  await screen.findByText('Budi')
+  fireEvent.change(screen.getByLabelText('Cari nama atau email'), { target: { value: 'zzz' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Cari' }))
+  await screen.findByText(/Tidak ada pengguna yang cocok/)
+  fireEvent.click(screen.getByRole('button', { name: 'Buat akun guru' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Buat akun' }))
+  expect(await screen.findByText('Budi')).toBeTruthy()
+  expect(screen.getByLabelText('Cari nama atau email').value).toBe('')
 })

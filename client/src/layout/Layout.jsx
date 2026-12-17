@@ -50,7 +50,7 @@ export default function Layout() {
   }, [pathname])
   const close = () => setOpen(false)
   const item = ({ isActive }) =>
-    `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
+    `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium lg:px-2 xl:px-3 lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
       isActive ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
     }`
 

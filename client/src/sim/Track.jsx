@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Gauge } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import P5Canvas from './P5Canvas.jsx'
-import { fmt, niceTicks } from './format.js'
+import { fmt, niceTicks, tick } from './format.js'
 import { palette } from './palette.js'
 
 const H = 210
@@ -34,7 +34,7 @@ function sketch(p, getProps) {
       p.line(X(m), 174, X(m), 181)
       p.noStroke()
       p.fill(palette.axis)
-      p.text(fmt(m) + (m === ticks.hi ? ' m' : ''), X(m), 193)
+      p.text(tick(m) + (m === ticks.hi ? ' m' : ''), X(m), 193)
     }
     // Jejak: posisi tiap seperenam durasi yang sudah dilewati.
     ctx.setLineDash([3, 2])
