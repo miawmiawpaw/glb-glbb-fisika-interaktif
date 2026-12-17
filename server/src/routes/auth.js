@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { query } from '../db.js';
+import db, { query } from '../db.js';
 import { logActivity } from '../log.js';
 import { sendMail } from '../mail.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -39,7 +39,14 @@ async function consumeToken(raw, type) {
   return t.user_id;
 }
 
-const checkPassword = (p) => (typeof p === 'string' && p.length >= 8 ? null : 'Kata sandi minimal 8 karakter.');
+// bcrypt hanya membaca 72 byte pertama.
+export const checkPassword = (p) => {
+  if (typeof p !== 'string' || p.length < 8) return 'Kata sandi minimal 8 karakter.';
+  return Buffer.byteLength(p) > 72 ? 'Kata sandi maksimal 72 byte (sekitar 72 huruf/angka). Persingkat kata sandinya.' : null;
+};
+
+// Atomik di SQL (SET dievaluasi kiri ke kanan): tebakan paralel tidak bisa melewati kunci.
+const recordFailure = (id) => query('UPDATE users SET failed_logins = IF(locked_until IS NOT NULL AND locked_until <= NOW(), 1, failed_logins + 1), locked_until = IF(failed_logins >= 5, NOW() + INTERVAL 15 MINUTE, NULL) WHERE id=? AND (locked_until IS NULL OR locked_until <= NOW())', [id]);
 
 router.post('/register', wrap(async (req, res) => {
   const name = str(req.body.name), email = str(req.body.email).toLowerCase(), { password, guardianConsent } = req.body;
@@ -72,8 +79,7 @@ router.post('/login', wrap(async (req, res) => {
   const [u] = await query('SELECT *, (locked_until IS NOT NULL AND locked_until > NOW()) AS locked FROM users WHERE email=?', [email]);
   if (u?.locked) throw new HttpError(423, 'Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.');
   if (!u || !(await bcrypt.compare(password, u.password_hash))) {
-    // Atomik di SQL (SET dievaluasi kiri ke kanan): tebakan paralel tidak bisa melewati kunci.
-    if (u) await query('UPDATE users SET failed_logins = IF(locked_until IS NOT NULL AND locked_until <= NOW(), 1, failed_logins + 1), locked_until = IF(failed_logins >= 5, NOW() + INTERVAL 15 MINUTE, NULL) WHERE id=? AND (locked_until IS NULL OR locked_until <= NOW())', [u.id]);
+    if (u) await recordFailure(u.id);
     throw new HttpError(401, 'Email atau kata sandi salah.');
   }
   if (!u.is_verified) throw new HttpError(403, 'Akun belum diverifikasi. Cek email Anda.');
@@ -98,7 +104,8 @@ router.post('/reset', wrap(async (req, res) => {
   const pw = checkPassword(req.body.password);
   if (pw) throw new HttpError(400, pw, { password: pw });
   const uid = await consumeToken(req.body.token, 'reset');
-  await query('UPDATE users SET password_hash=?, failed_logins=0, locked_until=NULL WHERE id=?', [await bcrypt.hash(req.body.password, 10), uid]);
+  // Tautan reset membuktikan kepemilikan email, jadi sekalian terverifikasi.
+  await query('UPDATE users SET password_hash=?, is_verified=1, failed_logins=0, locked_until=NULL WHERE id=?', [await bcrypt.hash(req.body.password, 10), uid]);
   res.json({ ok: true });
 }));
 
@@ -106,6 +113,37 @@ router.get('/me', requireAuth, wrap(async (req, res) => {
   const [u] = await query('SELECT id, name, email, role FROM users WHERE id=? AND is_active=1', [req.user.id]);
   if (!u) throw new HttpError(401, 'Silakan login terlebih dahulu.');
   res.json(u);
+}));
+
+// Hapus akun (UU 27/2022): progres, attempt, keanggotaan kelas & token ikut terhapus lewat ON DELETE CASCADE.
+router.delete('/me', requireAuth, wrap(async (req, res) => {
+  const id = req.user.id, password = typeof req.body.password === 'string' ? req.body.password : '';
+  if (!password) throw new HttpError(400, 'Isi kata sandimu untuk konfirmasi.', { password: 'Isi kata sandimu untuk konfirmasi.' });
+  const [u] = await query('SELECT password_hash, (locked_until IS NOT NULL AND locked_until > NOW()) AS locked FROM users WHERE id=?', [id]);
+  if (u?.locked) throw new HttpError(423, 'Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.');
+  if (!u || !(await bcrypt.compare(password, u.password_hash))) {
+    if (u) await recordFailure(id);
+    // 400, bukan 401: 401 dibaca client sebagai sesi habis.
+    throw new HttpError(400, 'Kata sandi salah.', { password: 'Kata sandi salah. Coba lagi.' });
+  }
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [admins] = await conn.query("SELECT id FROM users WHERE role='admin' AND is_active=1 FOR UPDATE");
+    if (admins.length <= 1 && admins[0]?.id === id) throw new HttpError(409, 'Kamu admin aktif terakhir. Angkat admin lain dulu sebelum menghapus akun ini.');
+    const [[{ n }]] = await conn.query('SELECT COUNT(*) AS n FROM classes WHERE teacher_id=?', [id]);
+    if (n) throw new HttpError(409, 'Kamu masih punya kelas. Hapus kelasmu dulu dari Dasbor Guru, atau hubungi admin.');
+    // activity_logs tanpa foreign key; target log login berisi email.
+    await conn.query("UPDATE activity_logs SET target=IF(action='login', NULL, target), user_id=NULL WHERE user_id=?", [id]);
+    await conn.query('DELETE FROM users WHERE id=?', [id]);
+    await conn.commit();
+  } catch (e) {
+    await conn.rollback();
+    throw e;
+  } finally {
+    conn.release();
+  }
+  res.status(204).end();
 }));
 
 export default router;

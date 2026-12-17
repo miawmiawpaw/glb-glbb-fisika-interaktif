@@ -4,15 +4,20 @@ import { HttpError } from './errors.js';
 
 export async function requireAuth(req, _res, next) {
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+  let p;
   try {
-    const p = jwt.verify(m?.[1] ?? '', process.env.JWT_SECRET);
+    p = jwt.verify(m?.[1] ?? '', process.env.JWT_SECRET);
+  } catch {
+    return next(new HttpError(401, 'Silakan login terlebih dahulu.'));
+  }
+  try {
     // Peran & status diambil dari DB agar nonaktif/ubah peran langsung berlaku.
     const [u] = await query('SELECT is_active, role FROM users WHERE id=?', [p.sub]);
-    if (!u?.is_active) throw new Error('inactive');
+    if (!u?.is_active) return next(new HttpError(401, 'Silakan login terlebih dahulu.'));
     req.user = { id: p.sub, role: u.role, name: p.name };
     next();
-  } catch {
-    next(new HttpError(401, 'Silakan login terlebih dahulu.'));
+  } catch (e) {
+    next(e);
   }
 }
 

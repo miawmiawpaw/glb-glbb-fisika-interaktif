@@ -23,6 +23,7 @@ async function validQuestion(b) {
   const prompt = str(b.prompt);
   if (prompt.length < 5 || prompt.length > 2000) f.prompt = 'Teks soal harus 5-2000 karakter.';
   if (!str(b.explanation)) f.explanation = 'Pembahasan wajib diisi.';
+  else if (str(b.explanation).length > 5000) f.explanation = 'Pembahasan maksimal 5.000 karakter.';
   const key = typeof b.answerKey === 'number' ? String(b.answerKey) : str(b.answerKey);
   if (!key) f.answerKey = 'Kunci jawaban wajib diisi.';
   if (!['mc', 'numeric'].includes(b.type)) f.type = 'Jenis soal harus pilihan ganda atau isian numerik.';
@@ -37,6 +38,7 @@ async function validQuestion(b) {
     else {
       options = o.map((x, i) => ({ id: str(x?.id) || String.fromCharCode(97 + i), text: str(x?.text) }));
       if (options.some((x) => !x.text)) f.options = 'Teks pilihan tidak boleh kosong.';
+      else if (options.some((x) => x.text.length > 1000 || x.id.length > 100)) f.options = 'Teks pilihan maksimal 1.000 karakter (id maksimal 100).';
       else if (new Set(options.map((x) => x.id)).size !== options.length) f.options = 'Id pilihan harus unik.';
       else if (key && !options.some((x) => x.id === key)) f.answerKey = 'Kunci jawaban harus salah satu pilihan.';
     }

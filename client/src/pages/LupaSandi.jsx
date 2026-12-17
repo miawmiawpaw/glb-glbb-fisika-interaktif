@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '@/api.js'
+import { api, ApiError } from '@/api.js'
 import { AuthForm, AuthShell, Field, linkClass } from '@/auth/AuthShell.jsx'
 
 export default function LupaSandi() {
   const [done, setDone] = useState(false)
   async function onSubmit(body) {
+    if (!body.email.trim()) throw new ApiError(400, 'Data belum lengkap.', { email: 'Isi emailmu dulu, mis. nama@sekolah.id.' })
     await api('/auth/forgot', { method: 'POST', body })
     setDone(true)
   }
@@ -18,8 +19,8 @@ export default function LupaSandi() {
       {done ? (
         <p role="status">Kalau email itu terdaftar, tautan atur ulang sudah kami kirim (berlaku 60 menit). Cek kotak masuk atau folder spam.</p>
       ) : (
-        <AuthForm submit="Kirim tautan" onSubmit={onSubmit}>
-          {() => <Field name="email" label="Email" type="email" autoComplete="username" placeholder="nama@sekolah.id" />}
+        <AuthForm submit="Kirim tautan" onSubmit={onSubmit} noValidate>
+          {(f) => <Field name="email" label="Email" type="email" error={f.email} autoComplete="username" placeholder="nama@sekolah.id" />}
         </AuthForm>
       )}
     </AuthShell>

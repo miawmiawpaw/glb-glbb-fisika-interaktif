@@ -12,6 +12,8 @@ export const notFound = (_req, _res, next) => next(new HttpError(404, 'Halaman A
 export function errorHandler(err, _req, res, _next) {
   if (err.type === 'entity.parse.failed') err = new HttpError(400, 'Format JSON tidak valid.');
   if (err.type === 'entity.too.large') err = new HttpError(413, 'Data terlalu besar.');
+  // Balapan dua INSERT dengan email sama lolos dari pengecekan SELECT di route.
+  if (err.code === 'ER_DUP_ENTRY' && /for key '(users\.)?email'/.test(err.message)) err = new HttpError(409, 'Email sudah terdaftar.', { email: 'Email sudah terdaftar.' });
   if (!(err instanceof HttpError)) {
     console.error(err);
     return res.status(500).json({ error: 'Terjadi kesalahan pada server.' });

@@ -4,6 +4,7 @@ import db, { query } from '../db.js';
 import { logActivity } from '../log.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
+import { checkPassword } from './auth.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin'));
@@ -30,7 +31,8 @@ router.post('/users', wrap(async (req, res) => {
   const fields = {};
   if (name.length < 2 || name.length > 100) fields.name = 'Nama harus 2 sampai 100 karakter.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190) fields.email = 'Format email tidak valid. Contoh: nama@sekolah.id.';
-  if (typeof password !== 'string' || password.length < 8) fields.password = 'Kata sandi minimal 8 karakter.';
+  const pw = checkPassword(password);
+  if (pw) fields.password = pw;
   if (Object.keys(fields).length) throw new HttpError(400, 'Data guru belum benar.', fields);
   const [dup] = await query('SELECT id FROM users WHERE email=?', [email]);
   if (dup) throw new HttpError(409, 'Email sudah terdaftar.', { email: 'Email sudah terdaftar.' });
@@ -39,7 +41,7 @@ router.post('/users', wrap(async (req, res) => {
 }));
 
 router.patch('/users/:id', wrap(async (req, res) => {
-  const id = Number(req.params.id);
+  const id = Number(req.params.id) || 0;
   const { role, isActive } = req.body;
   if (role !== undefined && !ROLES.includes(role)) throw new HttpError(400, 'Peran harus siswa, guru, atau admin.');
   if (isActive !== undefined && typeof isActive !== 'boolean') throw new HttpError(400, 'Status aktif harus true atau false.');

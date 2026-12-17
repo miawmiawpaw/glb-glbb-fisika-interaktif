@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/auth/AuthContext.jsx'
@@ -39,6 +39,15 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef(null)
   const navigate = useNavigate()
+  const mainRef = useRef(null)
+  const { pathname } = useLocation()
+  const lastPath = useRef(pathname)
+  useEffect(() => {
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    // Halaman yang sudah memfokuskan isinya sendiri tidak diganggu.
+    if (!mainRef.current.contains(document.activeElement)) mainRef.current.focus({ preventScroll: true })
+  }, [pathname])
   const close = () => setOpen(false)
   const item = ({ isActive }) =>
     `flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium lg:min-h-9 lg:pointer-coarse:min-h-11 transition-colors ${focus} ${
@@ -117,7 +126,7 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main id="konten" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none lg:py-8">
+      <main ref={mainRef} id="konten" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none lg:py-8">
         <Outlet />
       </main>
       <footer className="border-t bg-muted/40">

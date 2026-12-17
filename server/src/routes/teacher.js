@@ -56,6 +56,7 @@ function validate(b, partial) {
       else (x?.media ?? []).forEach((m, j) => {
         if (!['image', 'audio', 'video'].includes(m?.type)) e.push(`Media ${j + 1}: jenis harus image, audio, atau video.`);
         else if (!isUp(m.url)) e.push(`Media ${j + 1}: unggah berkas terlebih dahulu.`);
+        else if (m.alt != null && (typeof m.alt !== 'string' || m.alt.length > 500)) e.push(`Media ${j + 1}: teks alternatif maksimal 500 karakter.`);
         else if (m.type === 'image' && !(typeof m.alt === 'string' && m.alt.trim())) e.push('Teks alternatif gambar wajib diisi.');
         if (m?.captions_url != null && m.captions_url !== '' && (m.type !== 'video' || !isUp(m.captions_url))) e.push(`Media ${j + 1}: berkas teks (VTT) tidak valid.`);
       });
@@ -69,7 +70,7 @@ const clean = (sections) => sections.map((s) => ({
   media: (s.media ?? []).map((m) => ({ type: m.type, url: m.url, alt: m.alt?.trim() ?? '', captions_url: m.captions_url || null })),
 }));
 async function checkTopic(id) {
-  const [t] = await query('SELECT id FROM topics WHERE id=?', [id]);
+  const [t] = Number.isSafeInteger(id) ? await query('SELECT id FROM topics WHERE id=?', [id]) : [];
   if (!t) throw new HttpError(400, 'Data materi belum valid.', { topicId: 'Pilih topik yang valid.' });
 }
 const bad = (f) => { if (Object.keys(f).length) throw new HttpError(400, 'Data materi belum valid.', f); };
