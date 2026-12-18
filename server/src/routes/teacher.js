@@ -15,26 +15,40 @@ const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
 
 // ---- upload ----
 const UPLOAD_DIR = fileURLToPath(new URL('../../uploads/', import.meta.url));
-const TYPES = { '.jpg': ['image/jpeg', 'image'], '.jpeg': ['image/jpeg', 'image'], '.png': ['image/png', 'image'],
+export const UPLOAD_TYPES = { '.jpg': ['image/jpeg', 'image'], '.jpeg': ['image/jpeg', 'image'], '.png': ['image/png', 'image'],
   '.mp3': ['audio/mpeg', 'audio'], '.mp4': ['video/mp4', 'video'], '.vtt': ['text/vtt', 'captions'] };
-const upload = multer({
+const uploadCfg = {
   limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (_r, f, cb) => {
+    const t = UPLOAD_TYPES[path.extname(f.originalname).toLowerCase()];
+    cb(t && t[0] === f.mimetype ? null : new HttpError(400, 'Jenis berkas tidak didukung. Gunakan JPG, PNG, MP3, MP4, atau VTT.'), !!t && t[0] === f.mimetype);
+  },
+};
+const diskUpload = multer({
+  ...uploadCfg,
   storage: multer.diskStorage({
     destination: (_r, _f, cb) => { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); cb(null, UPLOAD_DIR); },
     filename: (_r, f, cb) => cb(null, crypto.randomBytes(16).toString('hex') + path.extname(f.originalname).toLowerCase()),
   }),
-  fileFilter: (_r, f, cb) => {
-    const t = TYPES[path.extname(f.originalname).toLowerCase()];
-    cb(t && t[0] === f.mimetype ? null : new HttpError(400, 'Jenis berkas tidak didukung. Gunakan JPG, PNG, MP3, MP4, atau VTT.'), !!t && t[0] === f.mimetype);
-  },
 }).single('file');
+const memUpload = multer({ ...uploadCfg, storage: multer.memoryStorage() }).single('file');
 
 router.post('/teacher/uploads', (req, res, next) => {
-  upload(req, res, (err) => {
+  const blobs = Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT);
+  (blobs ? memUpload : diskUpload)(req, res, async (err) => {
     if (err?.code === 'LIMIT_FILE_SIZE') return next(new HttpError(400, 'Ukuran berkas maksimal 50 MB.'));
     if (err) return next(err);
     if (!req.file) return next(new HttpError(400, 'Pilih berkas yang akan diunggah.'));
-    res.status(201).json({ url: `/uploads/${req.file.filename}`, type: TYPES[path.extname(req.file.filename)][1] });
+    const ext = path.extname(req.file.originalname).toLowerCase();
+    if (!blobs) return res.status(201).json({ url: `/uploads/${req.file.filename}`, type: UPLOAD_TYPES[ext][1] });
+    try {
+      const { getStore } = await import('@netlify/blobs');
+      const filename = crypto.randomBytes(16).toString('hex') + ext;
+      await getStore('uploads').set(filename, req.file.buffer, { metadata: { contentType: req.file.mimetype } });
+      res.status(201).json({ url: `/uploads/${filename}`, type: UPLOAD_TYPES[ext][1] });
+    } catch (e) {
+      next(e);
+    }
   });
 });
 

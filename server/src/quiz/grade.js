@@ -1,4 +1,4 @@
-import { parseDecimal } from '@glb/physics';
+import { parseDecimal } from '../../../shared/physics/src/index.js';
 
 export function gradeAnswer(question, answer) {
   if (answer == null) return false;

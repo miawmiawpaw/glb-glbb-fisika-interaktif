@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { parseDecimal } from '@glb/physics';
+import { parseDecimal } from '../../../shared/physics/src/index.js';
 import db, { query } from '../db.js';
 import { logActivity } from '../log.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';

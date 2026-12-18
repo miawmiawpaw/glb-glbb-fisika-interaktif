@@ -1,0 +1,104 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build -w client"
+  publish = "client/dist"
+  environment = { NODE_VERSION = "24" }
+
+[server]
+  size = "small"
+
+[server.scale]
+  min = 0
+  max = 1
+
+# Rute SPA ditulis eksplisit agar /api/* dan /uploads/* tetap diteruskan ke Netlify Server.
+[[redirects]]
+  from = "/materi/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/simulasi/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/contoh/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kuis"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/kuis/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/progres"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/guru"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/guru/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/daftar"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/verifikasi"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/lupa-sandi"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/reset-sandi"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/privasi"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/syarat"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/panduan"
+  to = "/index.html"
+  status = 200

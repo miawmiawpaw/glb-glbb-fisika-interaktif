@@ -20,5 +20,8 @@
     "concurrently": "^10.1.0",
     "maildev": "^3.0.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@netlify/server": "^0.2.1"
   }
 }
