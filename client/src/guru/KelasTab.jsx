@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Download, Plus, Trash2 } from 'lucide-react'
-import { api, ApiError } from '@/api.js'
+import { api, apiUrl, ApiError } from '@/api.js'
 import { Field } from '@/auth/AuthShell.jsx'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,7 @@ import { ErrorAlert, row, useAction, useList } from './ui.jsx'
 
 // Unduhan butuh header Bearer, jadi tidak bisa <a href> biasa.
 export async function downloadRecap(id, code) {
-  const res = await fetch(`/api/classes/${id}/recap.xlsx`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+  const res = await fetch(apiUrl(`/classes/${id}/recap.xlsx`), { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
   if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).error || 'Gagal mengunduh rekap.')
   const url = URL.createObjectURL(await res.blob())
   Object.assign(document.createElement('a'), { href: url, download: `rekap-${code}.xlsx` }).click()

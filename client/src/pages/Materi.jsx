@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, BookOpen, Lightbulb, MonitorPlay, Target } from 'lucide-react'
-import { api } from '@/api.js'
+import { api, mediaUrl } from '@/api.js'
 import { useAuth } from '@/auth/AuthContext.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -10,13 +10,15 @@ import MotionDemo from '@/content/MotionDemo.jsx'
 import { Status, TopicNav, h1, simUrl, topics, useApi } from '@/content/shared.jsx'
 
 function Media({ type, url, alt, captions_url }) {
+  const src = mediaUrl(url)
+  const cap = mediaUrl(captions_url)
   return (
     <figure className="space-y-2">
-      {type === 'image' && <img src={url} alt={alt} className="h-auto w-full rounded-xl border" />}
-      {type === 'audio' && <audio controls preload="metadata" src={url} aria-label={alt} className="w-full" />}
+      {type === 'image' && <img src={src} alt={alt} className="h-auto w-full rounded-xl border" />}
+      {type === 'audio' && <audio controls preload="metadata" src={src} aria-label={alt} className="w-full" />}
       {type === 'video' && (
-        <video controls playsInline preload="metadata" src={url} aria-label={alt} className="aspect-video w-full rounded-xl border bg-muted">
-          {captions_url && <track kind="captions" src={captions_url} srcLang="id" label="Bahasa Indonesia" default />}
+        <video controls playsInline preload="metadata" src={src} crossOrigin={cap && /^https?:\/\//.test(cap) ? 'anonymous' : undefined} aria-label={alt} className="aspect-video w-full rounded-xl border bg-muted">
+          {cap && <track kind="captions" src={cap} srcLang="id" label="Bahasa Indonesia" default />}
         </video>
       )}
       {alt && <figcaption className="text-sm text-muted-foreground">{alt}</figcaption>}

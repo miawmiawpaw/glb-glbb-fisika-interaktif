@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BookOpen, ChevronDown, Info, Lightbulb, MonitorPlay } from 'lucide-react'
+import { mediaUrl } from '@/api.js'
 import EmptyState from '@/components/EmptyState.jsx'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
@@ -19,7 +20,7 @@ const photos = {
 function Picture({ ex }) {
   const box = 'aspect-video w-full rounded-xl md:aspect-[4/3]'
   const photo = photos[ex.title]
-  if (ex.imageUrl) return <img src={ex.imageUrl} alt={`Ilustrasi: ${ex.title}`} loading="lazy" className={`${box} bg-muted object-contain`} />
+  if (ex.imageUrl) return <img src={mediaUrl(ex.imageUrl)} alt={`Ilustrasi: ${ex.title}`} loading="lazy" className={`${box} bg-muted object-contain`} />
   if (photo) return <img src={`/img/contoh/${photo[0]}.webp`} alt={photo[1]} loading="lazy" className={`${box} object-cover shadow-md shadow-brand/15`} />
   return (
     <div className={`${box} flex items-center justify-center bg-gradient-to-br from-tint-blue to-tint-violet text-primary`} aria-hidden="true">

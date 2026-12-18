@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Eye, Pencil, Plus, Trash2, Upload } from 'lucide-react'
-import { api, ApiError } from '@/api.js'
+import { api, apiUrl, ApiError, mediaUrl } from '@/api.js'
 import { Field, FieldError } from '@/auth/AuthShell.jsx'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,7 +12,7 @@ import { Choice, ErrorAlert, TextArea, leaveOk, row, useAction, useDirty, useLis
 export async function uploadFile(file) {
   const body = new FormData()
   body.append('file', file)
-  const res = await fetch('/api/teacher/uploads', { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, body })
+  const res = await fetch(apiUrl('/teacher/uploads'), { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, body })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new ApiError(res.status, data.error || 'Gagal mengunggah berkas.')
   return data
@@ -45,18 +45,22 @@ function Preview({ material, onClose }) {
           <section key={i} className="min-w-0 space-y-3 border-t pt-4">
             <h3 className="text-primary">{s.heading}</h3>
             <p className="max-w-xl leading-relaxed whitespace-pre-line">{s.body}</p>
-            {s.media.map((m, j) => (
+            {s.media.map((m, j) => {
+              const src = mediaUrl(m.url)
+              const cap = mediaUrl(m.captions_url)
+              return (
               <figure key={j} className="space-y-2">
-                {m.type === 'image' && <img src={m.url} alt={m.alt} className="h-auto w-full rounded-xl border" />}
-                {m.type === 'audio' && <audio controls preload="metadata" src={m.url} aria-label={m.alt} className="w-full" />}
+                {m.type === 'image' && <img src={src} alt={m.alt} className="h-auto w-full rounded-xl border" />}
+                {m.type === 'audio' && <audio controls preload="metadata" src={src} aria-label={m.alt} className="w-full" />}
                 {m.type === 'video' && (
-                  <video controls playsInline preload="metadata" src={m.url} aria-label={m.alt} className="aspect-video w-full rounded-xl border bg-muted">
-                    {m.captions_url && <track kind="captions" src={m.captions_url} srcLang="id" label="Bahasa Indonesia" default />}
+                  <video controls playsInline preload="metadata" src={src} crossOrigin={cap && /^https?:\/\//.test(cap) ? 'anonymous' : undefined} aria-label={m.alt} className="aspect-video w-full rounded-xl border bg-muted">
+                    {cap && <track kind="captions" src={cap} srcLang="id" label="Bahasa Indonesia" default />}
                   </video>
                 )}
                 {m.alt && <figcaption className="text-sm text-muted-foreground">{m.alt}</figcaption>}
               </figure>
-            ))}
+              )
+            })}
           </section>
         ))}
       </DialogContent>
@@ -112,7 +116,7 @@ function Form({ initial, done }) {
                 <Button type="button" variant="outline" size="icon" aria-label={`Hapus ${kind[m.type].toLowerCase()} ${j + 1} dari bagian ${i + 1}`}
                   onClick={() => patch(s.key, (x) => ({ ...x, media: x.media.filter((y) => y.url !== m.url) }))}><Trash2 /></Button>
               </div>
-              {m.type === 'image' && <img src={m.url} alt="" className="max-h-40 w-auto rounded-lg border" />}
+              {m.type === 'image' && <img src={mediaUrl(m.url)} alt="" className="max-h-40 w-auto rounded-lg border" />}
               <Field name={`alt-${s.key}-${j}`} required={m.type === 'image'} label={m.type === 'image' ? 'Teks alternatif (wajib)' : 'Keterangan (opsional)'} value={m.alt ?? ''}
                 onChange={(e) => patchMedia(s.key, m.url, { alt: e.target.value })} hint={m.type === 'image' ? 'Jelaskan isi gambar untuk siswa yang memakai pembaca layar.' : undefined} />
               {m.type === 'video' && (

@@ -9,6 +9,12 @@ export class ApiError extends Error {
 
 const OFFLINE = 'Tidak dapat terhubung ke server. Periksa koneksi internetmu, lalu coba lagi.'
 
+const base = () => (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
+export const apiUrl = (path) => `${base()}/api${path}`
+
+export const mediaUrl = (url) => (typeof url === 'string' && url.startsWith('/uploads/') ? `${base()}${url}` : url)
+
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -16,7 +22,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`
   let res
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(apiUrl(path), {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,

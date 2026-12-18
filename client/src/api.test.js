@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError } from './api.js'
+import { api, apiUrl, ApiError, mediaUrl } from './api.js'
 
 const reply = (status, body) =>
   vi.fn().mockResolvedValue({ status, ok: status < 400, json: async () => body })
@@ -7,6 +7,7 @@ const reply = (status, body) =>
 afterEach(() => {
   localStorage.clear()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('api', () => {
@@ -65,5 +66,22 @@ describe('pemetaan error', () => {
     await api('/x').catch(() => {})
     expect(seen).not.toHaveBeenCalled()
     window.removeEventListener('auth:expired', seen)
+  })
+})
+
+describe('apiUrl & mediaUrl', () => {
+  it('tanpa VITE_API_URL memakai path relatif', () => {
+    vi.stubEnv('VITE_API_URL', '')
+    expect(apiUrl('/auth/me')).toBe('/api/auth/me')
+    expect(mediaUrl('/uploads/a.png')).toBe('/uploads/a.png')
+    expect(mediaUrl('/img/contoh/kereta.webp')).toBe('/img/contoh/kereta.webp')
+  })
+
+  it('dengan VITE_API_URL memangkas garis miring akhir dan hanya awali /uploads/', () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.example.com/')
+    expect(apiUrl('/auth/me')).toBe('https://api.example.com/api/auth/me')
+    expect(mediaUrl('/uploads/a.png')).toBe('https://api.example.com/uploads/a.png')
+    expect(mediaUrl('/img/contoh/kereta.webp')).toBe('/img/contoh/kereta.webp')
+    expect(mediaUrl(null)).toBeNull()
   })
 })
