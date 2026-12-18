@@ -1,6 +1,12 @@
 import request from 'supertest';
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import app from '../src/app.js';
+
+const origCors = process.env.CORS_ORIGIN;
+afterEach(() => {
+  if (origCors === undefined) delete process.env.CORS_ORIGIN;
+  else process.env.CORS_ORIGIN = origCors;
+});
 
 describe('kerangka API', () => {
   it('GET /api/health -> 200 {ok:true}', async () => {
@@ -19,5 +25,16 @@ describe('kerangka API', () => {
   });
   it('GET /api/auth/me tanpa token -> 401', async () => {
     expect((await request(app).get('/api/auth/me')).status).toBe(401);
+  });
+  it('CORS mengizinkan origin terdaftar dan preflight OPTIONS -> 204', async () => {
+    process.env.CORS_ORIGIN = 'https://labgerak.netlify.app/, https://preview.netlify.app';
+    const pre = await request(app).options('/api/auth/login').set('Origin', 'https://labgerak.netlify.app');
+    expect(pre.status).toBe(204);
+    expect(pre.headers['access-control-allow-origin']).toBe('https://labgerak.netlify.app');
+    expect(pre.headers['cross-origin-resource-policy']).toBe('cross-origin');
+
+    const bad = await request(app).get('/api/health').set('Origin', 'https://evil.example');
+    expect(bad.status).toBe(200);
+    expect(bad.headers['access-control-allow-origin']).toBeUndefined();
   });
 });

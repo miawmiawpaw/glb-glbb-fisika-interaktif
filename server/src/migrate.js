@@ -14,9 +14,14 @@ export async function migrate(dbName = process.env.DB_NAME) {
     password: process.env.DB_PASS || '',
     charset: 'utf8mb4',
     multipleStatements: true,
+    ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
   });
   try {
-    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    try {
+      await conn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    } catch (e) {
+      if (e.code !== 'ER_DBACCESS_DENIED_ERROR') throw e;
+    }
     await conn.query(`USE \`${dbName}\``);
     const hash = bcrypt.hashSync('Password123', 10);
     for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.sql')).sort()) {

@@ -8,9 +8,11 @@ try {
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASS || '',
+    ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
   });
+  const [[row]] = await c.query('SELECT VERSION() AS v');
   await c.end();
-  console.log('OK - MySQL/MariaDB terhubung.');
+  console.log('OK - Terhubung ke', row.v);
 } catch {
   console.error('MySQL belum jalan — nyalakan MySQL di XAMPP Control Panel');
   process.exit(1);

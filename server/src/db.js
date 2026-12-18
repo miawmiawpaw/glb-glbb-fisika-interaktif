@@ -9,6 +9,8 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   charset: 'utf8mb4',
   connectionLimit: 10,
+  idleTimeout: 30000,
+  ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
 });
 
 export const query = async (sql, params = []) => (await pool.query(sql, params))[0];
